@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>西游·词行者 · 中小学英语闯关记忆工具（奇点AI提效笔记）</title>
+<style>
+  :root {
+    --bg: #08090d;
+    --panel: rgba(16, 19, 27, 0.94);
+    --gold: #e4b85b;
+    --gold-bright: #ffe194;
+    --red: #ef4444;
+    --green: #10b981;
+    --cyan: #38bdf8;
+    --text: #f3f0e6;
+    --muted: #9ca3af;
+    --border: rgba(228, 184, 91, 0.28);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #040507; color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+
+  /* Centered app shell: full width on phone, sleek framed phone/tablet column on desktop */
+  .app-shell {
+    position: relative; width: 100%; max-width: 580px; height: 100%; margin: 0 auto;
+    display: flex; flex-direction: column;
+    background: radial-gradient(circle at 50% 0%, #1b1710 0%, #090b10 55%, #050608 100%);
+    border-left: 1px solid rgba(255,255,255,0.06);
+    border-right: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .topbar {
+    flex: 0 0 auto; height: 56px; padding: 0 14px;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, rgba(12,13,18,0.98), rgba(12,13,18,0.85));
+    border-bottom: 1px solid var(--border); z-index: 30;
+  }
+  .brand-left { display: flex; align-items: center; gap: 9px; }
+  .logo-seal {
+    width: 34px; height: 34px; border-radius: 8px;
+    background: linear-gradient(135deg, #e4b85b, #9c6d1b);
+    color: #0b0d12; font-weight: 900; font-size: 18px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 14px rgba(228, 184, 91, 0.45);
+  }
+  .brand-title { font-size: 16px; font-weight: 900; letter-spacing: 1px; color: var(--gold-bright); }
+  .brand-sub { font-size: 11px; color: var(--muted); }
+  .hud-pills { display: flex; align-items: center; gap: 6px; }
+  .pill {
+    display: flex; align-items: center; gap: 4px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap;
+  }
+  .pill .val { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+  .pill.active-hero { border-color: rgba(239,68,68,0.45); background: rgba(239,68,68,0.12); color: #fca5a5; }
+
+  .nav-bar {
+    flex: 0 0 auto; display: flex; gap: 5px; padding: 7px 10px;
+    background: rgba(11, 13, 18, 0.94); border-bottom: 1px solid rgba(255,255,255,0.06);
+    overflow-x: auto; z-index: 25;
+  }
+  .nav-bar::-webkit-scrollbar { display: none; }
+  .nav-btn {
+    flex: 1 0 auto; padding: 7px 10px; border-radius: 8px;
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+    color: #cbd5e1; font-size: 12.5px; font-weight: 800; cursor: pointer; text-align: center;
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(228,184,91,0.24), rgba(180,120,30,0.28));
+    border-color: var(--gold); color: var(--gold-bright);
+    box-shadow: 0 0 12px rgba(228,184,91,0.22);
+  }
+
+  .stage-wrap { position: relative; flex: 1; overflow-y: auto; overflow-x: hidden; -webkit-overflow-scrolling: touch; }
+  .view { display: none; width: 100%; min-height: 100%; padding: 12px 14px 28px; }
+  .view.active { display: flex; flex-direction: column; }
+
+  /* Splash */
+  #splash {
+    position: fixed; inset: 0; z-index: 100; background: #050608;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.45s ease;
+  }
+  #splash.hidden { opacity: 0; pointer-events: none; }
+  .splash-emblem {
+    width: 108px; height: 108px; border-radius: 24px; border: 2px solid var(--gold);
+    background: radial-gradient(circle, rgba(228,184,91,0.24), rgba(10,12,16,0.96));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 50px; font-weight: 900; color: var(--gold-bright);
+    box-shadow: 0 0 40px rgba(228,184,91,0.38); animation: pulseGlow 1.8s infinite ease-in-out;
+  }
+  .splash-title { margin-top: 20px; font-size: 32px; font-weight: 900; letter-spacing: 6px; color: var(--gold-bright); }
+  .splash-sub { margin-top: 8px; font-size: 13.5px; color: #94a3b8; letter-spacing: 1.5px; text-align: center; padding: 0 20px; }
+  .splash-bar-wrap { width: 240px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; margin-top: 24px; overflow: hidden; }
+  .splash-bar { width: 0%; height: 100%; background: linear-gradient(90deg, #b45309, #f59e0b, #fef08a); transition: width 0.2s linear; }
+  .splash-enter {
+    margin-top: 24px; padding: 12px 34px; border-radius: 10px;
+    background: linear-gradient(135deg, #e4b85b, #b47b21);
+    color: #090b10; font-size: 16px; font-weight: 900; letter-spacing: 2px; border: none; cursor: pointer;
+    box-shadow: 0 0 24px rgba(228,184,91,0.45);
+  }
+
+  .section-hdr { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+  .section-hdr h2 { font-size: 16.5px; font-weight: 900; color: var(--gold-bright); }
+  .section-hdr span { font-size: 11.5px; color: var(--muted); }
+
+  .book-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-bottom: 14px; }
+  .book-card {
+    background: var(--panel); border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px; padding: 12px 13px; cursor: pointer; transition: all 0.16s ease;
+  }
+  .book-card.selected {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, rgba(228,184,91,0.16), rgba(16,19,27,0.96));
+    box-shadow: 0 0 16px rgba(228,184,91,0.2);
+  }
+  .book-badge { display: inline-block; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 4px; background: rgba(228,184,91,0.18); color: var(--gold-bright); margin-bottom: 5px; }
+  .book-name { font-size: 15.5px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+  .book-cnt { font-size: 21px; font-weight: 900; color: var(--gold); }
+  .book-cnt small { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-left: 3px; }
+  .book-desc { font-size: 11.5px; color: #94a3b8; margin-top: 3px; }
+
+  .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; margin-top: 2px; }
+  .mode-card {
+    border-radius: 14px; padding: 14px; cursor: pointer;
+    border: 1.5px solid var(--border); background: linear-gradient(145deg, #171b26, #0d1017);
+  }
+  .mode-card.boss-entry { border-color: rgba(239,68,68,0.55); background: linear-gradient(145deg, rgba(127,29,29,0.42), #120c10); }
+  .mode-card .m-ico { font-size: 24px; margin-bottom: 5px; }
+  .mode-card .m-title { font-size: 15px; font-weight: 900; color: #fff; margin-bottom: 3px; }
+  .mode-card .m-sub { font-size: 11.5px; color: #cbd5e1; line-height: 1.45; }
+  .cta-start-btn {
+    margin-top: 12px; width: 100%; padding: 13px; border-radius: 12px; border: none;
+    background: linear-gradient(90deg, #d97706, #eab308, #d97706);
+    color: #090b10; font-size: 16.5px; font-weight: 900; letter-spacing: 1.5px; cursor: pointer;
+    box-shadow: 0 6px 22px rgba(234,179,8,0.32);
+  }
+
+  .compliance-foot {
+    margin-top: 14px; text-align: center; font-size: 11px; color: #64748b; line-height: 1.6;
+  }
+
+  /* Battle Arena */
+  #view-battle { padding: 10px 12px 18px; gap: 10px; }
+  .arena-stage {
+    position: relative; width: 100%; height: 390px; border-radius: 16px; overflow: hidden;
+    border: 1.5px solid var(--border);
+    background: #0b0d12 url("assets/arena_bg.jpg") center/cover no-repeat;
+    box-shadow: 0 12px 28px rgba(0,0,0,0.65); flex-shrink: 0;
+  }
+  .arena-stage.boss-mode { border-color: rgba(239,68,68,0.75); box-shadow: 0 0 30px rgba(220,38,38,0.35); }
+  .arena-stage.shake { animation: screenShake 0.34s ease; }
+  .arena-vignette { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(6,8,12,0.72) 0%, rgba(6,8,12,0.16) 45%, rgba(6,8,12,0.82) 100%); pointer-events: none; }
+  #fx-canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 12; }
+
+  .stage-pill {
+    position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 16;
+    background: rgba(15,18,26,0.92); border: 1px solid var(--gold);
+    padding: 3px 14px; border-radius: 99px; font-size: 12px; font-weight: 900; color: var(--gold-bright); white-space: nowrap;
+  }
+  .arena-hud { position: absolute; top: 40px; left: 10px; right: 10px; z-index: 15; display: flex; justify-content: space-between; gap: 8px; }
+  .unit-hud { width: 48.5%; background: rgba(8,10,15,0.78); border: 1px solid rgba(255,255,255,0.12); border-radius: 10px; padding: 7px 9px; backdrop-filter: blur(4px); }
+  .unit-hud.enemy { border-color: rgba(239,68,68,0.42); }
+  .u-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; gap: 4px; }
+  .u-name { font-size: 13px; font-weight: 900; color: var(--gold-bright); }
+  .unit-hud.enemy .u-name { color: #fca5a5; }
+  .u-hp-txt { font-size: 11.5px; font-weight: 800; color: #e2e8f0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .hp-track { width: 100%; height: 9px; background: rgba(255,255,255,0.12); border-radius: 99px; overflow: hidden; }
+  .hp-fill { height: 100%; border-radius: 99px; transition: width 0.35s cubic-bezier(.2,.8,.2,1); }
+  .hp-fill.hero { background: linear-gradient(90deg, #059669, #34d399); }
+  .hp-fill.enemy { background: linear-gradient(90deg, #b91c1c, #f87171); }
+  .energy-row { margin-top: 5px; display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--gold); font-weight: 800; }
+  .energy-track { flex: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 99px; overflow: hidden; }
+  .energy-fill { height: 100%; background: linear-gradient(90deg, #f59e0b, #fef08a); width: 0%; transition: width 0.3s ease; }
+
+  .boss-charge {
+    position: absolute; top: 112px; left: 50%; transform: translateX(-50%); z-index: 18;
+    background: rgba(153, 27, 27, 0.94); border: 1.5px solid #fca5a5;
+    padding: 5px 12px; border-radius: 8px; font-size: 12px; font-weight: 900; color: #fff;
+    display: none; white-space: nowrap; box-shadow: 0 0 18px rgba(239,68,68,0.65); animation: pulseRed 0.9s infinite;
+  }
+  .boss-charge.show { display: block; }
+
+  .fighter {
+    position: absolute; bottom: 10px; width: 215px; height: 215px; z-index: 8;
+    display: flex; align-items: flex-end; justify-content: center;
+    transition: transform 0.22s cubic-bezier(.2,.9,.3,1), filter 0.16s ease;
+  }
+  .fighter img { max-width: 100%; max-height: 100%; object-fit: contain; filter: drop-shadow(0 10px 18px rgba(0,0,0,0.88)); animation: idleFloat 2.4s infinite ease-in-out; }
+  .fighter.left { left: 2%; }
+  .fighter.right { right: 2%; }
+  .fighter.right.boss-size { width: 245px; height: 245px; right: 1%; bottom: 6px; }
+  .fighter.lunge-right { transform: translateX(64px) scale(1.08); }
+  .fighter.hit-flash { filter: brightness(2.5) saturate(1.4); transform: translateX(16px) rotate(4deg); }
+  .fighter.hero-hit { filter: brightness(1.8) hue-rotate(-30deg); transform: translateX(-14px); }
+
+  .combo-box { position: absolute; right: 14px; bottom: 14px; z-index: 18; text-align: right; pointer-events: none; opacity: 0; transform: scale(0.8); transition: all 0.2s ease; }
+  .combo-box.show { opacity: 1; transform: scale(1); }
+  .combo-num { font-size: 34px; font-weight: 900; color: #fde047; line-height: 1; text-shadow: 0 3px 14px rgba(234,179,8,0.85); font-style: italic; }
+  .combo-lbl { font-size: 11.5px; font-weight: 900; color: #fef08a; letter-spacing: 2px; }
+
+  .dmg-pop { position: absolute; z-index: 22; font-size: 30px; font-weight: 900; pointer-events: none; animation: dmgRise 0.85s forwards ease-out; text-shadow: 0 3px 12px rgba(0,0,0,0.95); }
+  .dmg-pop.crit { color: #fde047; font-size: 36px; text-shadow: 0 0 18px rgba(239,68,68,0.95), 0 3px 10px #000; }
+  .dmg-pop.norm { color: #34d399; }
+  .dmg-pop.miss { color: #f87171; font-size: 22px; }
+
+  .combat-deck { background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 14px; display: flex; flex-direction: column; gap: 9px; }
+  .word-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .word-tag { font-size: 11.5px; font-weight: 800; color: var(--gold); background: rgba(228,184,91,0.12); padding: 3px 9px; border-radius: 6px; }
+  .word-mode-toggle { display: flex; gap: 5px; }
+  .mini-tab { font-size: 12px; font-weight: 800; padding: 4px 9px; border-radius: 6px; background: rgba(255,255,255,0.06); color: #cbd5e1; border: 1px solid transparent; cursor: pointer; }
+  .mini-tab.active { background: rgba(56,189,248,0.18); border-color: var(--cyan); color: #7dd3fc; }
+
+  .prompt-meaning { font-size: 22px; font-weight: 900; color: #fff; line-height: 1.35; }
+  .prompt-phonetic { font-size: 13.5px; color: var(--gold); font-weight: 700; margin-top: 2px; }
+  .prompt-hint { font-size: 12.5px; color: #94a3b8; margin-top: 2px; }
+
+  .input-row { display: flex; gap: 8px; }
+  .word-input {
+    flex: 1; min-width: 0; height: 46px; border-radius: 10px; padding: 0 12px;
+    background: #090c12; border: 2px solid rgba(228,184,91,0.45);
+    color: #fff; font-size: 19px; font-weight: 800; letter-spacing: 1.5px; outline: none; user-select: text;
+  }
+  .word-input:focus { border-color: var(--gold-bright); box-shadow: 0 0 14px rgba(228,184,91,0.28); }
+  .attack-btn {
+    padding: 0 18px; height: 46px; border-radius: 10px; border: none;
+    background: linear-gradient(135deg, #f59e0b, #b45309);
+    color: #090b10; font-size: 15px; font-weight: 900; cursor: pointer; white-space: nowrap;
+  }
+  .attack-btn.ult-ready { background: linear-gradient(135deg, #ef4444, #f59e0b, #fde047); animation: pulseGlow 0.9s infinite; }
+
+  .choice-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .choice-btn { padding: 11px 12px; border-radius: 10px; text-align: left; background: rgba(255,255,255,0.05); border: 1.5px solid rgba(255,255,255,0.12); color: #f8fafc; font-size: 15.5px; font-weight: 800; cursor: pointer; }
+  .choice-btn.ok { background: rgba(16,185,129,0.25); border-color: var(--green); color: #6ee7b7; }
+  .choice-btn.bad { background: rgba(239,68,68,0.25); border-color: var(--red); color: #fca5a5; }
+  .feedback-strip { min-height: 24px; font-size: 12.5px; font-weight: 800; color: var(--gold-bright); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+  /* Map / Gacha / Review / Rank */
+  .chapter-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 13px 14px; margin-bottom: 10px; }
+  .ch-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; gap: 6px; }
+  .ch-title { font-size: 15px; font-weight: 900; color: var(--gold-bright); }
+  .ch-reward { font-size: 11.5px; font-weight: 800; color: #34d399; background: rgba(16,185,129,0.14); padding: 3px 8px; border-radius: 6px; white-space: nowrap; }
+  .nodes-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+  .stage-node { padding: 9px 6px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.03); cursor: pointer; text-align: center; }
+  .stage-node.cleared { border-color: rgba(16,185,129,0.5); background: rgba(16,185,129,0.1); }
+  .stage-node.current { border-color: var(--gold); background: rgba(228,184,91,0.16); }
+  .stage-node.boss-node { border-color: rgba(239,68,68,0.6); background: rgba(239,68,68,0.12); }
+  .node-num { font-size: 10.5px; color: var(--muted); font-weight: 800; }
+  .node-name { font-size: 13.5px; font-weight: 900; color: #fff; margin: 3px 0; }
+  .node-st { font-size: 11px; font-weight: 800; color: var(--gold); }
+
+  .hero-showcase { display: grid; grid-template-columns: 132px 1fr; gap: 12px; background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px; padding: 14px; margin-bottom: 12px; align-items: center; }
+  .hero-portrait { width: 130px; height: 130px; border-radius: 14px; background: radial-gradient(circle, rgba(228,184,91,0.2), #090b10); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .hero-portrait img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 12px rgba(0,0,0,0.85)); }
+  .gacha-box { background: linear-gradient(145deg, rgba(180,83,9,0.22), rgba(15,18,26,0.95)); border: 1.5px solid var(--gold); border-radius: 16px; padding: 15px; text-align: center; }
+  .gacha-btn { margin-top: 10px; padding: 12px 24px; border-radius: 10px; border: none; background: linear-gradient(135deg, #fbbf24, #d97706); color: #090b10; font-size: 15.5px; font-weight: 900; cursor: pointer; }
+  .gacha-result { margin-top: 12px; padding: 11px; border-radius: 12px; background: rgba(254,240,138,0.12); border: 1.5px solid #fde047; display: none; align-items: center; gap: 10px; text-align: left; }
+  .gacha-result.show { display: flex; animation: popIn 0.35s ease; }
+  .gacha-result img { width: 72px; height: 72px; object-fit: contain; border-radius: 8px; }
+
+  .curve-card { background: var(--panel); border: 1.5px solid var(--border); border-radius: 16px; padding: 13px 14px; margin-bottom: 10px; }
+  .wrong-list { display: flex; flex-direction: column; gap: 8px; }
+  .wrong-item { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 10px 13px; }
+  .w-en { font-size: 15.5px; font-weight: 900; color: var(--gold-bright); }
+  .w-zh { font-size: 12.5px; color: #cbd5e1; margin-top: 2px; }
+  .w-due { font-size: 11px; font-weight: 800; color: #fca5a5; background: rgba(239,68,68,0.15); padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+
+  .rank-item { display: flex; align-items: center; justify-content: space-between; background: var(--panel); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 11px 13px; margin-bottom: 8px; }
+  .rank-item.top1 { border-color: var(--gold); background: linear-gradient(90deg, rgba(228,184,91,0.18), rgba(16,19,27,0.92)); }
+  .rk-left { display: flex; align-items: center; gap: 10px; }
+  .rk-num { width: 28px; height: 28px; border-radius: 8px; background: rgba(228,184,91,0.2); color: var(--gold-bright); font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .worship-btn { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--gold); background: rgba(228,184,91,0.14); color: var(--gold-bright); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+
+  /* Modals */
+  .modal-mask { position: fixed; inset: 0; z-index: 90; background: rgba(0,0,0,0.8); display: none; align-items: center; justify-content: center; padding: 18px; }
+  .modal-mask.show { display: flex; }
+  .modal-card { width: 100%; max-width: 400px; background: linear-gradient(160deg, #1a1710, #0c0e14); border: 2px solid var(--gold); border-radius: 18px; padding: 22px 20px; text-align: center; box-shadow: 0 0 40px rgba(228,184,91,0.35); }
+  .modal-card h3 { font-size: 22px; font-weight: 900; color: var(--gold-bright); margin-bottom: 8px; }
+  .modal-card p { font-size: 13.5px; color: #cbd5e1; line-height: 1.6; margin-bottom: 14px; }
+  .custom-ta { width: 100%; height: 120px; background: #090c12; border: 1.5px solid var(--border); border-radius: 10px; color: #fff; padding: 10px; font-size: 14px; line-height: 1.6; outline: none; margin-bottom: 12px; user-select: text; }
+
+  /* Full-frame 1080x1920 Portrait Recording Helper */
+  html.rec { zoom: 2; }
+  html.rec .app-shell { max-width: none; border: none; }
+  html.rec .arena-stage { height: 415px; }
+  html.rec .fighter { width: 225px; height: 225px; }
+  html.rec .fighter.right.boss-size { width: 255px; height: 255px; }
+
+  @media (max-width: 420px) {
+    .arena-stage { height: 330px; }
+    .fighter { width: 170px; height: 170px; }
+    .fighter.right.boss-size { width: 195px; height: 195px; }
+  }
+
+  @keyframes pulseGlow { 0%,100% { box-shadow: 0 0 16px rgba(228,184,91,0.4); } 50% { box-shadow: 0 0 34px rgba(254,240,138,0.85); } }
+  @keyframes pulseRed { 0%,100% { transform: translateX(-50%) scale(1); } 50% { transform: translateX(-50%) scale(1.04); } }
+  @keyframes idleFloat { 0%,100% { transform: translateY(0px); } 50% { transform: translateY(-6px); } }
+  @keyframes screenShake { 0%,100%{transform:translate(0,0);} 20%{transform:translate(-7px,4px);} 40%{transform:translate(7px,-4px);} 60%{transform:translate(-5px,3px);} 80%{transform:translate(4px,-2px);} }
+  @keyframes dmgRise { 0%{opacity:1;transform:translateY(0) scale(0.75);} 25%{opacity:1;transform:translateY(-20px) scale(1.16);} 100%{opacity:0;transform:translateY(-72px) scale(1);} }
+  @keyframes popIn { 0%{opacity:0;transform:scale(0.85);} 100%{opacity:1;transform:scale(1);} }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div id="splash">
+    <div class="splash-emblem">悟</div>
+    <div class="splash-title">西游 · 词行者</div>
+    <div class="splash-sub">中小学英语闯关记忆工具 · 免登录免安装 · 奇点AI提效笔记</div>
+    <div class="splash-bar-wrap"><div class="splash-bar" id="splash-bar"></div></div>
+    <button class="splash-enter" id="btn-enter" onclick="closeSplash()">踏入西游词阵</button>
+  </div>
+
+  <div class="topbar">
+    <div class="brand-left">
+      <div class="logo-seal">词</div>
+      <div>
+        <div class="brand-title">西游 · 词行者</div>
+        <div class="brand-sub" id="hud-book-label">中考核心 1600 词 · 已掌握 128 词</div>
+      </div>
+    </div>
+    <div class="hud-pills">
+      <div class="pill">⚡ 灵蕴 <span class="val" id="hud-lingyun">680</span></div>
+      <div class="pill active-hero">⚔️ <span id="hud-hero-name">天命人</span></div>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <button class="nav-btn active" id="tab-hub" onclick="switchView('hub')">📚 词书大厅</button>
+    <button class="nav-btn" id="tab-battle" onclick="switchView('battle')">⚔️ 斩妖背词</button>
+    <button class="nav-btn" id="tab-map" onclick="switchView('map')">🗺️ 西游闯关</button>
+    <button class="nav-btn" id="tab-gacha" onclick="switchView('gacha')">🎰 战将招募</button>
+    <button class="nav-btn" id="tab-review" onclick="switchView('review')">🔥 错词炼丹</button>
+    <button class="nav-btn" id="tab-rank" onclick="switchView('rank')">🏆 天命榜</button>
+  </div>
+
+  <div class="stage-wrap">
+    <!-- 1. HUB -->
+    <div class="view active" id="view-hub">
+      <div class="section-hdr">
+        <h2>选择中小学词库（免登录即开即用）</h2>
+        <span>进度自动存于本机浏览器</span>
+      </div>
+      <div class="book-grid">
+        <div class="book-card" onclick="selectBook('primary', this)">
+          <span class="book-badge">小学 3-6 年级</span>
+          <div class="book-name">小学核心必背</div>
+          <div class="book-cnt">800<small>高频词</small></div>
+          <div class="book-desc">人教 / 外研通用基础词</div>
+        </div>
+        <div class="book-card selected" onclick="selectBook('junior', this)">
+          <span class="book-badge">初中 · 热门</span>
+          <div class="book-name">中考核心冲刺</div>
+          <div class="book-cnt">1600<small>考纲词</small></div>
+          <div class="book-desc">完形 / 阅读高频真题词</div>
+        </div>
+        <div class="book-card" onclick="selectBook('senior', this)">
+          <span class="book-badge">高中 · 进阶</span>
+          <div class="book-name">高考 3500 词</div>
+          <div class="book-cnt">3500<small>大纲词</small></div>
+          <div class="book-desc">读写提分必备核心词</div>
+        </div>
+        <div class="book-card" onclick="openCustomModal()">
+          <span class="book-badge">家长专属</span>
+          <div class="book-name">导入听写错词</div>
+          <div class="book-cnt">+自定义<small>词库</small></div>
+          <div class="book-desc">粘入本周错词立刻开打</div>
+        </div>
+      </div>
+
+      <div class="section-hdr" style="margin-top:2px;">
+        <h2>选择学习模式</h2>
+        <span>全部灵蕴靠背词免费获得，零充值</span>
+      </div>
+      <div class="mode-grid">
+        <div class="mode-card" onclick="startNormalBattle('第一回 · 黑风山狼妖')">
+          <div class="m-ico">⚔️</div>
+          <div class="m-title">日常斩妖背词</div>
+          <div class="m-sub">拼对单词挥金箍棒暴击，3连击满棍势放劈棍大招！</div>
+        </div>
+        <div class="mode-card" onclick="switchView('map')">
+          <div class="m-ico">🗺️</div>
+          <div class="m-title">西游 4 章 12 关</div>
+          <div class="m-sub">黑风山→黄风岭→小西天→火焰山，逐关解锁！</div>
+        </div>
+        <div class="mode-card boss-entry" onclick="startBossBattle()">
+          <div class="m-ico">👹</div>
+          <div class="m-title">虎先锋 · 5000 血 Boss</div>
+          <div class="m-sub">限时拼词打断 Boss 蓄力大招，通关赏 +500 灵蕴！</div>
+        </div>
+        <div class="mode-card" onclick="switchView('review')">
+          <div class="m-ico">🔥</div>
+          <div class="m-title">错词炼丹炉</div>
+          <div class="m-sub">艾宾浩斯遗忘曲线精准提醒，治好背完就忘！</div>
+        </div>
+      </div>
+
+      <button class="cta-start-btn" id="btn-quick-fight" onclick="startNormalBattle('第一回 · 黑风山狼妖')">
+        ⚡ 立即出战 · 黑风山斩妖背词
+      </button>
+
+      <div class="compliance-foot">
+        基于中国古典名著《西游记》原创改编 · 纯免费免登录中小学词汇记忆工具 · 零充值零内购 · 奇点AI提效笔记
+      </div>
+    </div>
+
+    <!-- 2. BATTLE -->
+    <div class="view" id="view-battle">
+      <div class="arena-stage" id="arena-stage">
+        <div class="arena-vignette"></div>
+        <canvas id="fx-canvas"></canvas>
+        <div class="stage-pill" id="battle-stage-name">第一回 · 黑风山苍狼林</div>
+
+        <div class="arena-hud">
+          <div class="unit-hud">
+            <div class="u-row">
+              <span class="u-name" id="battle-hero-name">天命人 · 悟空</span>
+              <span class="u-hp-txt" id="hero-hp-txt">200 / 200</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill hero" id="hero-hp-bar" style="width:100%"></div></div>
+            <div class="energy-row">
+              <span>棍势</span>
+              <div class="energy-track"><div class="energy-fill" id="energy-bar"></div></div>
+              <span id="energy-txt">0%</span>
+            </div>
+          </div>
+
+          <div class="unit-hud enemy">
+            <div class="u-row">
+              <span class="u-name" id="enemy-name">黑风山狼妖先锋</span>
+              <span class="u-hp-txt" id="enemy-hp-txt">480 / 480</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill enemy" id="enemy-hp-bar" style="width:100%"></div></div>
+            <div class="energy-row" style="color:#fca5a5;">
+              <span id="enemy-sub-tag">击杀赏 +150 灵蕴</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="boss-charge" id="boss-charge">⚠️ 虎先锋蓄力【血月狂斩】 <span id="boss-timer">4.5s</span> · 速答打断！</div>
+        <div class="fighter left" id="hero-sprite"><img id="hero-img" src="assets/hero_wukong.png" alt="Hero" /></div>
+        <div class="fighter right" id="enemy-sprite"><img id="enemy-img" src="assets/enemy_wolf.png" alt="Enemy" /></div>
+        <div class="combo-box" id="combo-box">
+          <div class="combo-num" id="combo-num">03</div>
+          <div class="combo-lbl">连击暴击</div>
+        </div>
+      </div>
+
+      <div class="combat-deck">
+        <div class="word-top">
+          <span class="word-tag" id="word-progress">第 1 / 12 词 · 中考高频</span>
+          <div class="word-mode-toggle">
+            <button class="mini-tab active" id="mode-spell-btn" onclick="setAnswerMode('spell')">⌨️ 拼词攻击</button>
+            <button class="mini-tab" id="mode-choice-btn" onclick="setAnswerMode('choice')">⚡ 极速4选1</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="prompt-meaning" id="prompt-meaning">n. 勇气；胆量</div>
+          <div class="prompt-phonetic" id="prompt-phonetic">/ˈkʌrɪdʒ/ · 首字母提示：c _ _ _ _ _ _</div>
+          <div class="prompt-hint" id="prompt-hint">例句：You need ____ to challenge the Tiger Boss.</div>
+        </div>
+
+        <div class="input-row" id="spell-box">
+          <input class="word-input" id="word-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="输入英文单词，回车挥棒..." />
+          <button class="attack-btn" id="attack-btn" onclick="submitSpell()">⚔️ 挥棒出招</button>
+        </div>
+
+        <div class="choice-grid" id="choice-box" style="display:none;"></div>
+
+        <div class="feedback-strip">
+          <span id="combat-log">💡 连续答对 3 词攒满棍势，触发【劈棍雷击】超级暴击！</span>
+          <span style="color:#94a3b8;font-size:12px;white-space:nowrap;" id="session-lingyun">+0 灵蕴</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. MAP -->
+    <div class="view" id="view-map">
+      <div class="section-hdr">
+        <h2>西游远征闯关（4 大章节 · 12 道关卡）</h2>
+        <span>打通章节攒灵蕴，挑战虎先锋</span>
+      </div>
+      <div class="chapter-card">
+        <div class="ch-head"><span class="ch-title">第一回 · 黑风山（基础高频词）</span><span class="ch-reward">通关赏 +300 灵蕴</span></div>
+        <div class="nodes-row">
+          <div class="stage-node cleared" onclick="startNormalBattle('01 苍狼林 · 狼妖斥候')"><div class="node-num">第 01 关</div><div class="node-name">苍狼林</div><div class="node-st">✅ 已三星</div></div>
+          <div class="stage-node current" id="node-stage2" onclick="startNormalBattle('02 观音禅院 · 幽魂巡守')"><div class="node-num">第 02 关</div><div class="node-name">观音禅院</div><div class="node-st">🔥 点击出战</div></div>
+          <div class="stage-node" onclick="startNormalBattle('03 黑风洞 · 黑熊守将')"><div class="node-num">第 03 关</div><div class="node-name">黑风洞</div><div class="node-st">⚔️ 可挑战</div></div>
+        </div>
+      </div>
+      <div class="chapter-card">
+        <div class="ch-head"><span class="ch-title">第二回 · 黄风岭（阅读核心动词）</span><span class="ch-reward">通关赏 +500 灵蕴</span></div>
+        <div class="nodes-row">
+          <div class="stage-node" onclick="startNormalBattle('04 沙门村 · 鼠妖伏兵')"><div class="node-num">第 04 关</div><div class="node-name">沙门村</div><div class="node-st">⚔️ 待挑战</div></div>
+          <div class="stage-node boss-node" id="node-tiger-boss" onclick="startBossBattle()"><div class="node-num">第 05 关 · BOSS</div><div class="node-name">卧虎寺·虎先锋</div><div class="node-st" style="color:#fca5a5;">👹 5000血试炼</div></div>
+          <div class="stage-node" onclick="startNormalBattle('06 黄风阵 · 狂风词阵')"><div class="node-num">第 06 关</div><div class="node-name">黄风阵</div><div class="node-st">⚔️ 进阶战</div></div>
+        </div>
+      </div>
+      <div class="chapter-card">
+        <div class="ch-head"><span class="ch-title">第三回 · 小西天 & 第四回 · 火焰山</span><span class="ch-reward">冲刺满级词王</span></div>
+        <div class="nodes-row">
+          <div class="stage-node" onclick="startNormalBattle('07-08 小西天 · 雪山词阵')"><div class="node-num">第 07-08 关</div><div class="node-name">雪山径 / 浮屠界</div><div class="node-st">完形攻坚</div></div>
+          <div class="stage-node" onclick="startNormalBattle('09-10 火焰山 · 灰烬词阵')"><div class="node-num">第 09-10 关</div><div class="node-name">小雷音 / 灰烬林</div><div class="node-st">长难词组</div></div>
+          <div class="stage-node boss-node" onclick="startBossBattle()"><div class="node-num">第 11-12 关</div><div class="node-name">火焰山终极战</div><div class="node-st" style="color:#fca5a5;">👑 中考总决赛</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. GACHA -->
+    <div class="view" id="view-gacha">
+      <div class="section-hdr">
+        <h2>战将招募（纯靠背词攒灵蕴免费解锁）</h2>
+        <span>零充值 · 靠实力抽神将</span>
+      </div>
+      <div class="hero-showcase">
+        <div class="hero-portrait"><img id="roster-img" src="assets/hero_wukong.png" alt="Active Hero" /></div>
+        <div>
+          <span class="book-badge" id="roster-rarity">西游战将 · 免费解锁</span>
+          <div style="font-size:20px;font-weight:900;color:#fff;margin-bottom:5px;" id="roster-name">天命人 · 齐天大圣</div>
+          <div style="font-size:12.5px;color:#cbd5e1;line-height:1.55;" id="roster-skill">
+            专属绝技【劈棍雷击】：连续拼对 3 个单词，下一次攻击造成 220% 雷霆暴击并额外掉落 +20 灵蕴！
+          </div>
+          <div style="margin-top:9px;display:flex;gap:7px;">
+            <button class="mini-tab active" id="pick-wukong" onclick="equipHero('wukong')">出战：天命人</button>
+            <button class="mini-tab" id="pick-nezha" onclick="equipHero('nezha')">出战：哪吒战神</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="gacha-box">
+        <div style="font-size:17px;font-weight:900;color:var(--gold-bright);">✨ 灵蕴寻仙池 · 认真背词免费抽 ✨</div>
+        <div style="font-size:12.5px;color:#cbd5e1;margin-top:6px;">
+          当前可用灵蕴：<strong style="color:#fde047;font-size:18px;" id="gacha-lingyun">680</strong>（背对 1 词 +30 灵蕴 · 过关 +150 灵蕴）
+        </div>
+        <button class="gacha-btn" id="btn-draw-gacha" onclick="drawGacha()">🎰 消耗 200 灵蕴 · 免费召唤战将</button>
+        <div class="gacha-result" id="gacha-result">
+          <img src="assets/hero_nezha.png" alt="Nezha" />
+          <div>
+            <div style="font-size:12.5px;font-weight:900;color:#fde047;">🌟 金光闪耀！解锁隐藏战将！</div>
+            <div style="font-size:17px;font-weight:900;color:#fff;margin:2px 0;">哪吒战神 · 混天绫火尖枪</div>
+            <div style="font-size:12px;color:#e2e8f0;">被动技【三昧连斩】：Boss 战打断伤害 +35%，已自动入队！</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. REVIEW -->
+    <div class="view" id="view-review">
+      <div class="section-hdr">
+        <h2>错词炼丹炉 · 艾宾浩斯遗忘曲线</h2>
+        <span>自动抓出卡壳词，科学定时复训</span>
+      </div>
+      <div class="curve-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <span style="font-size:13.5px;font-weight:900;color:var(--gold-bright);">📈 单词记忆留存曲线（艾宾浩斯防遗忘模型）</span>
+          <span style="font-size:11.5px;color:#34d399;font-weight:800;">按点复习记忆率 92%</span>
+        </div>
+        <svg viewBox="0 0 520 150" style="width:100%;height:140px;display:block;">
+          <defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/><stop offset="100%" stop-color="#10b981" stop-opacity="0.02"/></linearGradient></defs>
+          <line x1="36" y1="20" x2="36" y2="122" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <line x1="36" y1="122" x2="500" y2="122" stroke="rgba(255,255,255,0.18)" stroke-width="1"/>
+          <path d="M36,24 Q110,98 220,110 T495,118" fill="none" stroke="#ef4444" stroke-width="2" stroke-dasharray="5,5" opacity="0.75"/>
+          <path d="M36,24 Q90,46 130,30 Q190,48 245,26 Q320,40 375,24 Q435,34 495,22 L495,122 L36,122 Z" fill="url(#gArea)"/>
+          <path d="M36,24 Q90,46 130,30 Q190,48 245,26 Q320,40 375,24 Q435,34 495,22" fill="none" stroke="#34d399" stroke-width="3"/>
+          <circle cx="130" cy="30" r="5" fill="#fde047"/><circle cx="245" cy="26" r="5" fill="#fde047"/><circle cx="375" cy="24" r="5" fill="#fde047"/>
+          <text x="42" y="138" fill="#94a3b8" font-size="11">刚背完</text>
+          <text x="112" y="138" fill="#fde047" font-size="11">第1次复训(30分)</text>
+          <text x="225" y="138" fill="#fde047" font-size="11">第2次(1天)</text>
+          <text x="355" y="138" fill="#fde047" font-size="11">第3次(3天)</text>
+          <text x="462" y="138" fill="#34d399" font-size="11">永久掌握</text>
+          <text x="340" y="106" fill="#f87171" font-size="11">不复习：3天遗忘70%</text>
+        </svg>
+      </div>
+      <div class="wrong-list" id="wrong-list"></div>
+    </div>
+
+    <!-- 6. RANK -->
+    <div class="view" id="view-rank">
+      <div class="section-hdr">
+        <h2>全服天命背词榜（演示榜）</h2>
+        <span>每日点赞学霸领 +30 灵蕴</span>
+      </div>
+      <div class="rank-item top1">
+        <div class="rk-left"><div class="rk-num">1</div><div><div style="font-weight:900;color:#fff;">初二冲刺小悟空</div><div style="font-size:11.5px;color:var(--gold);">已斩虎先锋 · 连续打卡 18 天</div></div></div>
+        <div style="text-align:right;"><div style="font-size:16px;font-weight:900;color:#fde047;">842 词</div><button class="worship-btn" onclick="worship(this)">🙏 膜拜 +30灵蕴</button></div>
+      </div>
+      <div class="rank-item">
+        <div class="rk-left"><div class="rk-num">2</div><div><div style="font-weight:900;color:#fff;">五年级哪吒本吒</div><div style="font-size:11.5px;color:#94a3b8;">小学核心词 · 最高 28 连击</div></div></div>
+        <div style="text-align:right;"><div style="font-size:16px;font-weight:900;color:#e2e8f0;">715 词</div><button class="worship-btn" onclick="worship(this)">🙏 膜拜 +30灵蕴</button></div>
+      </div>
+      <div class="rank-item">
+        <div class="rk-left"><div class="rk-num">3</div><div><div style="font-weight:900;color:#fff;">高一英语逆袭侠</div><div style="font-size:11.5px;color:#94a3b8;">高考 3500 词 · 错词清零</div></div></div>
+        <div style="text-align:right;"><div style="font-size:16px;font-weight:900;color:#e2e8f0;">630 词</div><button class="worship-btn" onclick="worship(this)">🙏 膜拜 +30灵蕴</button></div>
+      </div>
+      <div class="rank-item" style="border-color:rgba(56,189,248,0.45);">
+        <div class="rk-left"><div class="rk-num" style="background:rgba(56,189,248,0.2);color:#7dd3fc;">我</div><div><div style="font-weight:900;color:#7dd3fc;">奇点天命人（本机）</div><div style="font-size:11.5px;color:#94a3b8;">免登录自动存进度 · 战力飙升中</div></div></div>
+        <div style="text-align:right;"><div style="font-size:16px;font-weight:900;color:#7dd3fc;" id="my-rank-words">128 词</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div class="modal-mask" id="victory-modal">
+    <div class="modal-card">
+      <div style="font-size:44px;margin-bottom:6px;">🏆</div>
+      <h3 id="vic-title">大圣显威 · 斩妖通关！</h3>
+      <p id="vic-desc">本轮独立拼词命中，暴击连斩大妖，获得 +150 灵蕴积分！</p>
+      <button class="cta-start-btn" onclick="closeVictory()">继续闯关 / 挑战 Boss</button>
+    </div>
+  </div>
+
+  <!-- Custom Word Bank Import Modal -->
+  <div class="modal-mask" id="custom-modal">
+    <div class="modal-card" style="text-align:left;">
+      <h3 style="text-align:center;">📥 导入自家孩子听写错词</h3>
+      <p style="text-align:center;">每行填一个词（格式：<code>英文 中文释义</code>），点导入立刻开打！</p>
+      <textarea class="custom-ta" id="custom-ta">courage 勇气
+improve 提高
+environment 环境
+opportunity 机会
+knowledge 知识</textarea>
+      <div style="display:flex;gap:8px;">
+        <button class="mini-tab" style="flex:1;padding:11px;font-size:14px;" onclick="closeCustomModal()">取消</button>
+        <button class="cta-start-btn" style="flex:2;margin-top:0;padding:11px;font-size:15px;" onclick="confirmCustomImport()">⚡ 立刻导入开打</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const WORD_BANKS = {
+  primary: [
+    { en: "brave", ph: "/breɪv/", zh: "adj. 勇敢的；无畏的", ex: "The ____ monkey faces the storm." },
+    { en: "magic", ph: "/ˈmædʒɪk/", zh: "n. 魔法；法术", ex: "Wukong uses golden ____." },
+    { en: "victory", ph: "/ˈvɪktəri/", zh: "n. 胜利；成功", ex: "We won a great ____ today." },
+    { en: "forest", ph: "/ˈfɒrɪst/", zh: "n. 森林；树林", ex: "A wolf hides in the dark ____." },
+    { en: "power", ph: "/ˈpaʊər/", zh: "n. 力量；能量", ex: "Words give you real ____." },
+    { en: "journey", ph: "/ˈdʒɜːni/", zh: "n. 旅程；西行路", ex: "Begin your West ____ now!" },
+    { en: "bridge", ph: "/brɪdʒ/", zh: "n. 桥；石桥", ex: "He stood on the stone ____." },
+    { en: "bright", ph: "/braɪt/", zh: "adj. 明亮的；聪明的", ex: "A ____ golden light appeared." },
+    { en: "protect", ph: "/prəˈtekt/", zh: "v. 保护；守护", ex: "Wukong will ____ his friends." },
+    { en: "clever", ph: "/ˈklevər/", zh: "adj. 聪明的；机智的", ex: "What a ____ way to learn!" },
+    { en: "mountain", ph: "/ˈmaʊntən/", zh: "n. 高山；山峰", ex: "Fog covers Black Wind ____." },
+    { en: "believe", ph: "/bɪˈliːv/", zh: "v. 相信；信任", ex: "Always ____ in yourself." },
+  ],
+  junior: [
+    { en: "courage", ph: "/ˈkʌrɪdʒ/", zh: "n. 勇气；胆量", ex: "You need ____ to challenge the Tiger Boss." },
+    { en: "achieve", ph: "/əˈtʃiːv/", zh: "v. 实现；达到", ex: "Keep practicing to ____ your goal." },
+    { en: "improve", ph: "/ɪmˈpruːv/", zh: "v. 提高；改善", ex: "Daily review will ____ your English fast." },
+    { en: "challenge", ph: "/ˈtʃælɪndʒ/", zh: "n./v. 挑战；考验", ex: "Ready for the 5000-HP Boss ____?" },
+    { en: "ancient", ph: "/ˈeɪnʃənt/", zh: "adj. 古老的；古代的", ex: "An ____ temple stands on the mountain." },
+    { en: "victory", ph: "/ˈvɪktəri/", zh: "n. 胜利；获胜", ex: "One more strike for final ____!" },
+    { en: "effort", ph: "/ˈefət/", zh: "n. 努力；精力", ex: "Every small ____ brings progress." },
+    { en: "focus", ph: "/ˈfəʊkəs/", zh: "v./n. 专注；聚焦", ex: "Stay calm and ____ on the word." },
+    { en: "patient", ph: "/ˈpeɪʃnt/", zh: "adj. 耐心的", ex: "Be ____ when solving hard problems." },
+    { en: "method", ph: "/ˈmeθəd/", zh: "n. 方法；办法", ex: "A good ____ saves half the time." },
+    { en: "succeed", ph: "/səkˈsiːd/", zh: "v. 成功；达成", ex: "You will ____ if you never give up." },
+    { en: "memory", ph: "/ˈmeməri/", zh: "n. 记忆；回忆", ex: "Reviewing regularly builds strong ____." },
+  ],
+  senior: [
+    { en: "perseverance", ph: "/ˌpɜːsəˈvɪərəns/", zh: "n. 毅力；坚持不懈", ex: "Success demands ____ every day." },
+    { en: "breakthrough", ph: "/ˈbreɪkθruː/", zh: "n. 突破；重大进展", ex: "This method brings a huge ____." },
+    { en: "strategy", ph: "/ˈstrætədʒi/", zh: "n. 策略；战略", ex: "A smart ____ beats blind memorization." },
+    { en: "overcome", ph: "/ˌəʊvəˈkʌm/", zh: "v. 克服；战胜", ex: "You can ____ every hard word." },
+    { en: "efficient", ph: "/ɪˈfɪʃnt/", zh: "adj. 高效的", ex: "Find an ____ routine for study." },
+    { en: "potential", ph: "/pəˈtenʃl/", zh: "n./adj. 潜力；潜在的", ex: "Unlock your full learning ____." },
+    { en: "determine", ph: "/dɪˈtɜːmɪn/", zh: "v. 决定；决心", ex: "Habits ____ long-term growth." },
+    { en: "accurate", ph: "/ˈækjərət/", zh: "adj. 准确的；精确的", ex: "Spell every letter in an ____ way." },
+    { en: "transform", ph: "/trænsˈfɔːm/", zh: "v. 转变；彻底改变", ex: "Small wins ____ dull tasks into fun." },
+    { en: "brilliant", ph: "/ˈbrɪljənt/", zh: "adj. 杰出的；灿烂的", ex: "What a ____ strike against the Boss!" },
+  ],
+  custom: []
+};
+
+const DEFAULT_WRONG = [
+  { en: "environment", zh: "n. 环境；自然环境", due: "30分钟后复训 · 错2次" },
+  { en: "experience", zh: "n. 经验；经历", due: "今晚 20:00 复训 · 错2次" },
+  { en: "knowledge", zh: "n. 知识；学问", due: "明天复训 · 巩固中" },
+  { en: "opportunity", zh: "n. 机会；时机", due: "3天后复训 · 留存86%" },
+];
+
+const SAVE_KEY = "xiyou_word_walker_v1";
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "{}"); } catch (e) {}
+
+let WRONG_WORDS = Array.isArray(saved.wrongWords) && saved.wrongWords.length ? saved.wrongWords : DEFAULT_WRONG.slice();
+
+let state = {
+  book: saved.book || "junior",
+  lingyun: typeof saved.lingyun === "number" ? saved.lingyun : 680,
+  mastered: typeof saved.mastered === "number" ? saved.mastered : 128,
+  hero: saved.hero || "wukong",
+  heroUnlocked: saved.heroUnlocked || { wukong: true, nezha: false },
+  mode: "spell",
+  isBoss: false,
+  heroHp: 200, heroMaxHp: 200,
+  enemyHp: 480, enemyMaxHp: 480,
+  combo: 0, energy: 0,
+  wordIdx: 0, sessionLingyun: 0,
+  bossCountdown: 4.5, bossTimerId: null,
+};
+
+function persist() {
+  try {
+    if (location.search.includes("record=1")) return;
+    localStorage.setItem(SAVE_KEY, JSON.stringify({
+      book: state.book, lingyun: state.lingyun, mastered: state.mastered,
+      hero: state.hero, heroUnlocked: state.heroUnlocked, wrongWords: WRONG_WORDS.slice(0, 20),
+    }));
+  } catch (e) {}
+}
+
+let audioCtx = null;
+function playSfx(type) {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+    const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    if (type === "hit") {
+      osc.type = "triangle"; osc.frequency.setValueAtTime(520, now); osc.frequency.exponentialRampToValueAtTime(140, now + 0.16);
+      gain.gain.setValueAtTime(0.22, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+      osc.start(now); osc.stop(now + 0.19);
+    } else if (type === "crit") {
+      osc.type = "sawtooth"; osc.frequency.setValueAtTime(880, now); osc.frequency.exponentialRampToValueAtTime(110, now + 0.34);
+      gain.gain.setValueAtTime(0.30, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+      osc.start(now); osc.stop(now + 0.37);
+    } else if (type === "gacha") {
+      osc.type = "sine"; osc.frequency.setValueAtTime(523, now); osc.frequency.setValueAtTime(659, now + 0.1); osc.frequency.setValueAtTime(1046, now + 0.22);
+      gain.gain.setValueAtTime(0.24, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+      osc.start(now); osc.stop(now + 0.56);
+    }
+  } catch (e) {}
+}
+
+const canvas = document.getElementById("fx-canvas");
+const ctx = canvas.getContext("2d");
+let particles = [], slashes = [];
+
+function resizeCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  canvas.width = Math.max(300, rect.width);
+  canvas.height = Math.max(200, rect.height);
+}
+window.addEventListener("resize", resizeCanvas);
+
+function spawnAmbientEmber() {
+  if (particles.length < 34 && canvas.width > 0) {
+    particles.push({
+      x: Math.random() * canvas.width, y: canvas.height + 6,
+      vx: (Math.random() - 0.5) * 0.7, vy: -(0.6 + Math.random() * 1.4),
+      r: 1.4 + Math.random() * 2.2, life: 1, decay: 0.006 + Math.random() * 0.006,
+      color: Math.random() > 0.35 ? "#f59e0b" : "#ef4444"
+    });
+  }
+}
+
+function spawnHitBurst(isCrit) {
+  const tx = canvas.width * 0.74, ty = canvas.height * 0.56;
+  slashes.push({ x1: canvas.width * 0.28, y1: canvas.height * 0.58, x2: tx, y2: ty, life: 1, crit: isCrit });
+  const count = isCrit ? 48 : 24;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2, spd = (isCrit ? 4.5 : 2.5) + Math.random() * (isCrit ? 7 : 4);
+    particles.push({
+      x: tx, y: ty, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd,
+      r: (isCrit ? 3.5 : 2.2) + Math.random() * 3, life: 1, decay: 0.025 + Math.random() * 0.02,
+      color: isCrit ? (i % 2 === 0 ? "#fde047" : "#ef4444") : "#34d399"
+    });
+  }
+}
+
+function tickFx() {
+  if (canvas.width > 0) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    spawnAmbientEmber();
+    for (let i = slashes.length - 1; i >= 0; i--) {
+      const s = slashes[i];
+      ctx.save(); ctx.globalAlpha = s.life;
+      ctx.strokeStyle = s.crit ? "#fde047" : "#34d399";
+      ctx.lineWidth = s.crit ? 10 * s.life : 5 * s.life;
+      ctx.shadowColor = s.crit ? "#ef4444" : "#10b981"; ctx.shadowBlur = 22;
+      ctx.beginPath(); ctx.moveTo(s.x1, s.y1);
+      ctx.quadraticCurveTo((s.x1 + s.x2) / 2, s.y1 - (s.crit ? 75 : 35), s.x2, s.y2);
+      ctx.stroke(); ctx.restore();
+      s.life -= 0.075; if (s.life <= 0) slashes.splice(i, 1);
+    }
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i]; p.x += p.vx; p.y += p.vy; p.life -= p.decay;
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
+      ctx.save(); ctx.globalAlpha = Math.max(0, p.life);
+      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    }
+  }
+  requestAnimationFrame(tickFx);
+}
+
+let sp = 0;
+const spInt = setInterval(() => {
+  sp = Math.min(100, sp + 20);
+  document.getElementById("splash-bar").style.width = sp + "%";
+  if (sp >= 100) clearInterval(spInt);
+}, 100);
+
+function closeSplash() {
+  document.getElementById("splash").classList.add("hidden");
+  playSfx("gacha"); resizeCanvas();
+}
+
+function updateHud() {
+  document.getElementById("hud-lingyun").innerText = state.lingyun;
+  document.getElementById("gacha-lingyun").innerText = state.lingyun;
+  document.getElementById("my-rank-words").innerText = state.mastered + " 词";
+  const names = { primary: "小学核心 800 词", junior: "中考核心 1600 词", senior: "高考 3500 词", custom: "家长自定义错词" };
+  document.getElementById("hud-book-label").innerText = `${names[state.book] || "中考核心 1600 词"} · 已掌握 ${state.mastered} 词`;
+  document.getElementById("hud-hero-name").innerText = state.hero === "wukong" ? "天命人" : "哪吒战神";
+  document.getElementById("battle-hero-name").innerText = state.hero === "wukong" ? "天命人 · 悟空" : "隐藏战将 · 哪吒";
+  document.getElementById("hero-img").src = state.hero === "wukong" ? "assets/hero_wukong.png" : "assets/hero_nezha.png";
+}
+
+function switchView(id) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+  document.getElementById("view-" + id).classList.add("active");
+  document.getElementById("tab-" + id).classList.add("active");
+  if (id === "battle") { setTimeout(resizeCanvas, 30); renderWord(); }
+  if (id === "review") renderWrongWords();
+  updateHud();
+}
+
+function selectBook(key, el) {
+  state.book = key;
+  document.querySelectorAll(".book-card").forEach(c => c.classList.remove("selected"));
+  if (el) el.classList.add("selected");
+  persist(); updateHud();
+}
+
+function openCustomModal() { document.getElementById("custom-modal").classList.add("show"); }
+function closeCustomModal() { document.getElementById("custom-modal").classList.remove("show"); }
+function confirmCustomImport() {
+  const lines = document.getElementById("custom-ta").value.trim().split(/\n+/);
+  const parsed = [];
+  for (const ln of lines) {
+    const m = ln.trim().match(/^([a-zA-Z\-]+)\s+(.+)$/);
+    if (m) parsed.push({ en: m[1].toLowerCase(), ph: "自定义听写词", zh: m[2].trim(), ex: `请正确拼写出英文：${m[2].trim()}` });
+  }
+  if (!parsed.length) return;
+  WORD_BANKS.custom = parsed;
+  state.book = "custom";
+  closeCustomModal();
+  startNormalBattle("自定义听写错词 · 专属攻坚");
+}
+
+function startNormalBattle(stageTitle) {
+  clearInterval(state.bossTimerId);
+  state.isBoss = false;
+  state.heroHp = 200; state.heroMaxHp = 200;
+  state.enemyHp = 480; state.enemyMaxHp = 480;
+  state.combo = 0; state.energy = 0; state.wordIdx = 0; state.sessionLingyun = 0;
+  document.getElementById("arena-stage").classList.remove("boss-mode");
+  document.getElementById("boss-charge").classList.remove("show");
+  document.getElementById("enemy-sprite").classList.remove("boss-size");
+  document.getElementById("enemy-img").src = "assets/enemy_wolf.png";
+  document.getElementById("enemy-name").innerText = "黑风山狼妖先锋";
+  document.getElementById("enemy-sub-tag").innerText = "击杀赏 +150 灵蕴";
+  document.getElementById("battle-stage-name").innerText = stageTitle;
+  switchView("battle"); syncBattleBars();
+}
+
+function startBossBattle() {
+  clearInterval(state.bossTimerId);
+  state.isBoss = true;
+  state.heroHp = 300; state.heroMaxHp = 300;
+  state.enemyHp = 5000; state.enemyMaxHp = 5000;
+  state.combo = 2; state.energy = 66; state.wordIdx = 0; state.sessionLingyun = 0;
+  document.getElementById("arena-stage").classList.add("boss-mode");
+  document.getElementById("boss-charge").classList.add("show");
+  document.getElementById("enemy-sprite").classList.add("boss-size");
+  document.getElementById("enemy-img").src = "assets/boss_tiger.png";
+  document.getElementById("enemy-name").innerText = "👹 虎先锋 · 妖王Boss";
+  document.getElementById("enemy-sub-tag").innerText = "百词破甲 · 赏 +500 灵蕴";
+  document.getElementById("battle-stage-name").innerText = "第二回 · 卧虎寺 5000血 Boss 战";
+  state.bossCountdown = 4.5;
+  state.bossTimerId = setInterval(() => {
+    if (!state.isBoss) return;
+    state.bossCountdown = Math.max(0.5, +(state.bossCountdown - 0.1).toFixed(1));
+    document.getElementById("boss-timer").innerText = state.bossCountdown.toFixed(1) + "s";
+  }, 100);
+  switchView("battle"); syncBattleBars();
+}
+
+function setAnswerMode(m) {
+  state.mode = m;
+  document.getElementById("mode-spell-btn").classList.toggle("active", m === "spell");
+  document.getElementById("mode-choice-btn").classList.toggle("active", m === "choice");
+  document.getElementById("spell-box").style.display = m === "spell" ? "flex" : "none";
+  document.getElementById("choice-box").style.display = m === "choice" ? "grid" : "none";
+  renderWord();
+}
+
+function activeList() {
+  const l = WORD_BANKS[state.book];
+  return (l && l.length) ? l : WORD_BANKS.junior;
+}
+function currentWord() { const list = activeList(); return list[state.wordIdx % list.length]; }
+
+function renderWord() {
+  const list = activeList(), w = currentWord();
+  const mask = w.en[0] + " " + "_ ".repeat(Math.max(2, w.en.length - 1)).trim();
+  document.getElementById("word-progress").innerText = `第 ${(state.wordIdx % list.length) + 1} / ${list.length} 词 · ${state.isBoss ? "Boss破甲词" : "高频必背"}`;
+  document.getElementById("prompt-meaning").innerText = w.zh;
+  document.getElementById("prompt-phonetic").innerText = `${w.ph} · 首字母提示：${mask}`;
+  document.getElementById("prompt-hint").innerText = `例句：${w.ex}`;
+  document.getElementById("word-input").value = "";
+  if (state.mode === "choice") {
+    const pool = ["promise", "balance", "feature", "respect", "whisper", "wonder", "discover"].filter(x => x !== w.en);
+    const opts = [w.en, pool[0], pool[1], pool[2]].sort(() => Math.random() - 0.5);
+    document.getElementById("choice-box").innerHTML = opts.map(o => `<button class="choice-btn" onclick="submitChoice('${o}', this)">${o}</button>`).join("");
+  }
+}
+
+function syncBattleBars() {
+  document.getElementById("hero-hp-txt").innerText = `${state.heroHp} / ${state.heroMaxHp}`;
+  document.getElementById("hero-hp-bar").style.width = `${(state.heroHp / state.heroMaxHp) * 100}%`;
+  document.getElementById("enemy-hp-txt").innerText = `${state.enemyHp} / ${state.enemyMaxHp}`;
+  document.getElementById("enemy-hp-bar").style.width = `${Math.max(0, (state.enemyHp / state.enemyMaxHp) * 100)}%`;
+  document.getElementById("energy-bar").style.width = `${Math.min(100, state.energy)}%`;
+  document.getElementById("energy-txt").innerText = `${Math.min(100, state.energy)}%`;
+  document.getElementById("attack-btn").classList.toggle("ult-ready", state.energy >= 100);
+  document.getElementById("attack-btn").innerText = state.energy >= 100 ? "⚡ 劈棍大招！" : "⚔️ 挥棒出招";
+  document.getElementById("session-lingyun").innerText = `+${state.sessionLingyun} 灵蕴`;
+  const cb = document.getElementById("combo-box");
+  if (state.combo >= 2) { cb.classList.add("show"); document.getElementById("combo-num").innerText = String(state.combo).padStart(2, "0"); }
+  else { cb.classList.remove("show"); }
+}
+
+function popDamage(txt, cls) {
+  const stage = document.getElementById("arena-stage");
+  const el = document.createElement("div");
+  el.className = "dmg-pop " + cls; el.innerText = txt;
+  el.style.right = (14 + Math.random() * 14) + "%"; el.style.top = (28 + Math.random() * 16) + "%";
+  stage.appendChild(el); setTimeout(() => el.remove(), 860);
+}
+
+function resolveHit(correct) {
+  const stage = document.getElementById("arena-stage"), heroEl = document.getElementById("hero-sprite"), enemyEl = document.getElementById("enemy-sprite"), w = currentWord();
+  if (correct) {
+    state.combo += 1;
+    const isUlt = state.energy >= 100;
+    const dmg = isUlt ? (state.isBoss ? 680 : 280) : (state.isBoss ? 320 : 120 + state.combo * 20);
+    state.energy = isUlt ? 0 : Math.min(100, state.energy + 34);
+    state.enemyHp = Math.max(0, state.enemyHp - dmg);
+    const gain = isUlt ? 60 : 30;
+    state.lingyun += gain; state.sessionLingyun += gain; state.mastered += 1;
+    if (state.isBoss) state.bossCountdown = 4.5;
+
+    playSfx(isUlt ? "crit" : "hit"); spawnHitBurst(isUlt || state.combo >= 3);
+    heroEl.classList.add("lunge-right"); enemyEl.classList.add("hit-flash"); stage.classList.add("shake");
+    popDamage(isUlt ? `⚡劈棍暴击 -${dmg}!` : `-${dmg}`, (isUlt || state.combo >= 3) ? "crit" : "norm");
+    document.getElementById("combat-log").innerText = isUlt
+      ? `🔥 完美拼出 ${w.en}！触发劈棍暴击 -${dmg}，+${gain} 灵蕴！`
+      : `✅ 命中 ${w.en}（${w.zh}）！连击 x${state.combo}，+${gain} 灵蕴！`;
+
+    setTimeout(() => { heroEl.classList.remove("lunge-right"); enemyEl.classList.remove("hit-flash"); stage.classList.remove("shake"); }, 280);
+    persist(); updateHud(); syncBattleBars();
+
+    if (state.enemyHp <= 0) {
+      const bonus = state.isBoss ? 500 : 150;
+      state.lingyun += bonus; persist(); updateHud();
+      document.getElementById("vic-title").innerText = state.isBoss ? "🔥 虎先锋伏诛 · 词王封神！" : "🏆 黑风山通关 · 斩妖大胜！";
+      document.getElementById("vic-desc").innerText = `连击高达 ${state.combo} 次，额外赏赐 +${bonus} 灵蕴积分！现在可以去战将池免费抽卡或闯下一关！`;
+      setTimeout(() => document.getElementById("victory-modal").classList.add("show"), 420);
+      return;
+    }
+    state.wordIdx += 1; setTimeout(renderWord, 320);
+  } else {
+    state.combo = 0; state.heroHp = Math.max(20, state.heroHp - 25);
+    heroEl.classList.add("hero-hit"); popDamage(`正确: ${w.en}`, "miss");
+    document.getElementById("combat-log").innerText = `❌ 拼写偏差，已自动收入【错词炼丹炉】按遗忘曲线复训！`;
+    WRONG_WORDS.unshift({ en: w.en, zh: w.zh, due: "刚刚错词 · 5分钟后复训" });
+    persist(); setTimeout(() => heroEl.classList.remove("hero-hit"), 280); syncBattleBars();
+  }
+}
+
+function submitSpell() {
+  const val = document.getElementById("word-input").value.trim().toLowerCase();
+  if (!val) return;
+  resolveHit(val === currentWord().en.toLowerCase());
+}
+function submitChoice(val, btn) {
+  const ok = val === currentWord().en;
+  btn.classList.add(ok ? "ok" : "bad");
+  setTimeout(() => resolveHit(ok), 160);
+}
+document.getElementById("word-input").addEventListener("keydown", e => { if (e.key === "Enter") submitSpell(); });
+
+function closeVictory() { document.getElementById("victory-modal").classList.remove("show"); switchView("map"); }
+
+function drawGacha() {
+  if (state.lingyun < 200) { alert("灵蕴不足，再去斩几个单词就够免费抽啦！"); return; }
+  state.lingyun -= 200; state.heroUnlocked.nezha = true;
+  playSfx("gacha"); document.getElementById("gacha-result").classList.add("show");
+  equipHero("nezha"); persist(); updateHud();
+}
+
+function equipHero(h) {
+  if (h === "nezha") state.heroUnlocked.nezha = true;
+  state.hero = h;
+  document.getElementById("pick-wukong").classList.toggle("active", h === "wukong");
+  document.getElementById("pick-nezha").classList.toggle("active", h === "nezha");
+  if (h === "wukong") {
+    document.getElementById("roster-img").src = "assets/hero_wukong.png";
+    document.getElementById("roster-name").innerText = "天命人 · 齐天大圣";
+    document.getElementById("roster-skill").innerText = "专属绝技【劈棍雷击】：连续拼对 3 个单词，触发 220% 雷霆暴击并额外掉落 +20 灵蕴！";
+  } else {
+    document.getElementById("roster-img").src = "assets/hero_nezha.png";
+    document.getElementById("roster-name").innerText = "隐藏战将 · 哪吒战神";
+    document.getElementById("roster-skill").innerText = "专属绝技【三昧火尖枪】：Boss 战打断伤害 +35%，背词灵蕴收益永久加成！";
+  }
+  persist(); updateHud();
+}
+
+function renderWrongWords() {
+  document.getElementById("wrong-list").innerHTML = WRONG_WORDS.slice(0, 8).map(w => `
+    <div class="wrong-item">
+      <div><div class="w-en">${w.en}</div><div class="w-zh">${w.zh}</div></div>
+      <div class="w-due">${w.due}</div>
+    </div>`).join("");
+}
+
+function worship(btn) {
+  if (btn.disabled) return;
+  btn.disabled = true; btn.innerText = "✅ 已膜拜 +30";
+  state.lingyun += 30; playSfx("hit"); persist(); updateHud();
+}
+
+resizeCanvas(); tickFx(); renderWrongWords(); updateHud();
+if (location.search.includes("record=1")) document.documentElement.classList.add("rec");
+if (location.search.includes("nosplash=1")) document.getElementById("splash").classList.add("hidden");
+</script>
+</body>
+</html>
