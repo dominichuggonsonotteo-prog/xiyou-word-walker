@@ -4,6 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
 <title>西游·词行者 · 中小学英语闯关记忆工具（奇点AI提效笔记）</title>
+<link rel="preload" as="image" href="assets/arena_bg.webp" />
+<link rel="preload" as="image" href="assets/hero_wukong.webp" />
+<link rel="preload" as="image" href="assets/enemy_wolf.webp" />
 <style>
   :root {
     --bg: #08090d;
@@ -131,7 +134,7 @@
   .arena-stage {
     position: relative; width: 100%; height: 350px; border-radius: 16px; overflow: hidden;
     border: 1.5px solid var(--border);
-    background: #0b0d12 url("assets/arena_bg.jpg") center/cover no-repeat;
+    background: #0b0d12 url("assets/arena_bg.webp") center/cover no-repeat;
     box-shadow: 0 12px 28px rgba(0,0,0,0.68); flex-shrink: 0;
   }
   .arena-stage.boss-mode { border-color: rgba(239,68,68,0.8); box-shadow: 0 0 32px rgba(220,38,38,0.38); }
@@ -457,8 +460,8 @@
         </div>
 
         <div class="boss-charge" id="boss-charge">⚠️ 虎先锋蓄力【血月狂斩】 <span id="boss-timer">5.0s</span> · 速选打断！</div>
-        <div class="fighter left" id="hero-sprite"><img id="hero-img" src="assets/hero_wukong.png" alt="Hero" /></div>
-        <div class="fighter right" id="enemy-sprite"><img id="enemy-img" src="assets/enemy_wolf.png" alt="Enemy" /></div>
+        <div class="fighter left" id="hero-sprite"><img id="hero-img" src="assets/hero_wukong.webp" alt="Hero" /></div>
+        <div class="fighter right" id="enemy-sprite"><img id="enemy-img" src="assets/enemy_wolf.webp" alt="Enemy" /></div>
         <div class="combo-box" id="combo-box">
           <div class="combo-num" id="combo-num">03</div>
           <div class="combo-lbl">连击暴击</div>
@@ -538,7 +541,7 @@
         <span>零充值 · 靠实力抽神将</span>
       </div>
       <div class="hero-showcase">
-        <div class="hero-portrait"><img id="roster-img" src="assets/hero_wukong.png" alt="Active Hero" /></div>
+        <div class="hero-portrait"><img id="roster-img" src="assets/hero_wukong.webp" alt="Active Hero" /></div>
         <div>
           <span class="book-badge">西游战将 · 免费解锁</span>
           <div style="font-size:19.5px;font-weight:900;color:#fff;margin-bottom:5px;" id="roster-name">天命人 · 齐天大圣</div>
@@ -558,7 +561,7 @@
         </div>
         <button class="gacha-btn" id="btn-draw-gacha" onclick="drawGacha()">🎰 消耗 200 灵蕴 · 免费召唤战将</button>
         <div class="gacha-result" id="gacha-result">
-          <img src="assets/hero_nezha.png" alt="Nezha" />
+          <img src="assets/hero_nezha.webp" alt="Nezha" />
           <div>
             <div style="font-size:12.5px;font-weight:900;color:#fde047;">🌟 金光闪耀！解锁隐藏战将！</div>
             <div style="font-size:17px;font-weight:900;color:#fff;margin:2px 0;">哪吒战神 · 混天绫火尖枪</div>
@@ -1047,7 +1050,7 @@ function updateHud() {
   document.getElementById("hud-book-label").innerText = `${names[state.book] || "中考冲刺词"} · 已秒记 ${state.mastered} 词`;
   document.getElementById("hud-hero-name").innerText = state.hero === "wukong" ? "天命人" : "哪吒战神";
   document.getElementById("battle-hero-name").innerText = state.hero === "wukong" ? "天命人 · 悟空" : "隐藏战将 · 哪吒";
-  document.getElementById("hero-img").src = state.hero === "wukong" ? "assets/hero_wukong.png" : "assets/hero_nezha.png";
+  document.getElementById("hero-img").src = state.hero === "wukong" ? "assets/hero_wukong.webp" : "assets/hero_nezha.webp";
 }
 
 function switchView(id) {
@@ -1094,7 +1097,7 @@ function startNormalBattle(stageTitle) {
   document.getElementById("arena-stage").classList.remove("boss-mode");
   document.getElementById("boss-charge").classList.remove("show");
   document.getElementById("enemy-sprite").classList.remove("boss-size");
-  document.getElementById("enemy-img").src = "assets/enemy_wolf.png";
+  document.getElementById("enemy-img").src = "assets/enemy_wolf.webp";
   document.getElementById("enemy-name").innerText = "黑风山狼妖先锋";
   document.getElementById("enemy-sub-tag").innerText = "3–4 词轻松通关 · +150 灵蕴";
   document.getElementById("battle-stage-name").innerText = stageTitle;
@@ -1110,7 +1113,7 @@ function startBossBattle() {
   document.getElementById("arena-stage").classList.add("boss-mode");
   document.getElementById("boss-charge").classList.add("show");
   document.getElementById("enemy-sprite").classList.add("boss-size");
-  document.getElementById("enemy-img").src = "assets/boss_tiger.png";
+  document.getElementById("enemy-img").src = "assets/boss_tiger.webp";
   document.getElementById("enemy-name").innerText = "👹 虎先锋 · 妖王Boss";
   document.getElementById("enemy-sub-tag").innerText = "打断大招狂掉血 · 赏 +500 灵蕴";
   document.getElementById("battle-stage-name").innerText = state.stageTitle;
@@ -1321,11 +1324,11 @@ function equipHero(h) {
   document.getElementById("pick-wukong").classList.toggle("active", h === "wukong");
   document.getElementById("pick-nezha").classList.toggle("active", h === "nezha");
   if (h === "wukong") {
-    document.getElementById("roster-img").src = "assets/hero_wukong.png";
+    document.getElementById("roster-img").src = "assets/hero_wukong.webp";
     document.getElementById("roster-name").innerText = "天命人 · 齐天大圣";
     document.getElementById("roster-skill").innerText = "专属绝技【劈棍天雷】：连续答对 3 词，召唤天雷造成 250% 必杀暴击 + 怪兽震退！";
   } else {
-    document.getElementById("roster-img").src = "assets/hero_nezha.png";
+    document.getElementById("roster-img").src = "assets/hero_nezha.webp";
     document.getElementById("roster-name").innerText = "隐藏战将 · 哪吒战神";
     document.getElementById("roster-skill").innerText = "专属绝技【三昧火尖枪】：Boss 战打断伤害 +35%，背词灵蕴收益永久加成！";
   }
