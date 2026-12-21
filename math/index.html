@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>西游·数算破阵｜中小学数学闯关降魔 &amp; A4错题清零卷（免费免登录版）</title>
+<link rel="preload" as="image" href="assets/arena_flaming_mountain.webp" />
+<link rel="preload" as="image" href="assets/hero_wukong.webp" />
+<link rel="preload" as="image" href="assets/enemy_red_boy.webp" />
+<link rel="preload" as="image" href="assets/boss_bull_king.webp" />
+<link rel="preload" as="image" href="assets/hero_erlang.webp" />
+<style>
+  :root {
+    --gold: #fbbf24;
+    --gold-bright: #fde68a;
+    --flame: #f97316;
+    --crimson: #ef4444;
+    --jade: #10b981;
+    --cyan: #38bdf8;
+    --bg-dark: #0c0a09;
+    --panel: rgba(20, 14, 12, 0.86);
+    --border-gold: rgba(251, 191, 36, 0.42);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #090706;
+    color: #fef3c7;
+    font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .app-shell {
+    max-width: 540px;
+    min-height: 100vh;
+    margin: 0 auto;
+    position: relative;
+    background:
+      linear-gradient(180deg, rgba(12,7,5,0.72) 0%, rgba(16,9,7,0.45) 38%, rgba(12,7,5,0.92) 78%, #0a0605 100%),
+      url("assets/arena_flaming_mountain.webp") center top / cover no-repeat;
+    display: flex;
+    flex-direction: column;
+    padding: 8px 12px 18px;
+    box-shadow: 0 0 60px rgba(249, 115, 22, 0.18);
+  }
+  /* Top Universe Switcher */
+  .universe-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    background: rgba(12, 8, 7, 0.88);
+    border: 1px solid rgba(251, 191, 36, 0.3);
+    border-radius: 999px;
+    padding: 4px 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+  }
+  .uni-links { display: flex; gap: 4px; align-items: center; }
+  .uni-pill {
+    text-decoration: none;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-weight: 700;
+    color: #d6d3d1;
+    transition: all .2s;
+  }
+  .uni-pill.active {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    color: #fff;
+    box-shadow: 0 0 10px rgba(249,115,22,0.5);
+  }
+  .uni-pill:not(.active):hover { color: #fde68a; background: rgba(255,255,255,0.08); }
+  .mute-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(251,191,36,0.3);
+    color: #fde68a;
+    border-radius: 999px;
+    padding: 3px 9px;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  /* Header HUD */
+  .hud-top {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 8px; margin-bottom: 8px;
+  }
+  .brand-title {
+    font-size: 19px; font-weight: 900; letter-spacing: 0.5px;
+    background: linear-gradient(90deg, #fde68a, #fb923c, #fde68a);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    text-shadow: 0 2px 10px rgba(249,115,22,0.35);
+  }
+  .hud-stats { display: flex; gap: 6px; font-size: 12px; font-weight: 700; }
+  .stat-chip {
+    background: rgba(24, 16, 12, 0.86);
+    border: 1px solid var(--border-gold);
+    border-radius: 10px;
+    padding: 4px 8px;
+    color: #fde68a;
+    white-space: nowrap;
+  }
+  /* Grade Selector Tabs */
+  .grade-row {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+    margin-bottom: 8px;
+  }
+  .grade-btn {
+    background: rgba(24, 15, 11, 0.85);
+    border: 1px solid rgba(251, 191, 36, 0.25);
+    color: #e7e5e4;
+    border-radius: 10px;
+    padding: 6px 4px;
+    font-size: 11px; font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    line-height: 1.25;
+    transition: all .18s;
+  }
+  .grade-btn.active {
+    background: linear-gradient(135deg, rgba(234,88,12,0.92), rgba(180,83,9,0.92));
+    border-color: #fde68a;
+    color: #fff;
+    box-shadow: 0 0 14px rgba(249,115,22,0.45);
+  }
+  /* Action Utility Row */
+  .util-row {
+    display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap;
+  }
+  .util-btn {
+    flex: 1; min-width: 90px;
+    background: rgba(20, 14, 12, 0.88);
+    border: 1px solid rgba(251, 191, 36, 0.35);
+    color: #fde68a;
+    border-radius: 9px;
+    padding: 6px 6px;
+    font-size: 11.5px; font-weight: 700;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
+    transition: transform .12s, background .15s;
+  }
+  .util-btn:active { transform: scale(0.96); }
+  .util-btn.highlight {
+    background: linear-gradient(135deg, #059669, #047857);
+    border-color: #6ee7b7;
+    color: #fff;
+    box-shadow: 0 0 12px rgba(16,185,129,0.35);
+  }
+  .util-btn.boss-ready {
+    background: linear-gradient(135deg, #b91c1c, #ea580c);
+    border-color: #fde68a;
+    color: #fff;
+    animation: pulseGlow 1.8s infinite;
+  }
+  @keyframes pulseGlow {
+    0%,100% { box-shadow: 0 0 8px rgba(239,68,68,0.45); }
+    50% { box-shadow: 0 0 18px rgba(251,191,36,0.85); }
+  }
+  /* Arena Stage */
+  .arena-stage {
+    position: relative;
+    border-radius: 16px;
+    border: 1px solid rgba(251, 191, 36, 0.36);
+    background: radial-gradient(circle at 50% 62%, rgba(249,115,22,0.18), rgba(10,6,5,0.72) 72%);
+    padding: 10px 12px 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .arena-stage.shake { animation: arenaShake 0.36s ease; }
+  @keyframes arenaShake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-7px, 4px); }
+    40% { transform: translate(7px, -4px); }
+    60% { transform: translate(-5px, -3px); }
+    80% { transform: translate(5px, 3px); }
+  }
+  #fxCanvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 12;
+  }
+  .boss-bar-wrap {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; font-weight: 800; margin-bottom: 5px; position: relative; z-index: 3;
+  }
+  .stage-badge {
+    background: rgba(234,88,12,0.28);
+    border: 1px solid rgba(251,191,36,0.5);
+    color: #fde68a;
+    padding: 2px 8px; border-radius: 99px; font-size: 11px;
+  }
+  .hp-track {
+    height: 11px; background: rgba(0,0,0,0.65);
+    border: 1px solid rgba(251,191,36,0.35);
+    border-radius: 99px; overflow: hidden; margin-bottom: 8px;
+    position: relative; z-index: 3;
+  }
+  .hp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #dc2626, #f97316, #fbbf24);
+    transition: width 0.35s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 0 12px rgba(249,115,22,0.75);
+  }
+  .fighters {
+    display: flex; justify-content: space-between; align-items: flex-end;
+    height: 132px; padding: 0 8px; position: relative; z-index: 3;
+  }
+  .fighter {
+    width: 44%; height: 100%;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    position: relative;
+  }
+  .fighter img {
+    max-height: 116px; max-width: 100%; object-fit: contain;
+    filter: drop-shadow(0 8px 14px rgba(0,0,0,0.85));
+    transition: transform 0.2s ease, filter 0.2s ease;
+  }
+  .fighter.hero.attack img { transform: translateX(48px) scale(1.12) rotate(5deg); filter: drop-shadow(0 0 20px #fbbf24); }
+  .fighter.enemy.hit img { transform: translateX(16px) scale(0.92); filter: brightness(2.2) drop-shadow(0 0 22px #ef4444); }
+  .fighter-label {
+    font-size: 11px; font-weight: 800; color: #fde68a;
+    background: rgba(0,0,0,0.65); padding: 1px 8px; border-radius: 99px;
+    margin-top: 2px; border: 1px solid rgba(251,191,36,0.3);
+  }
+  .combo-meter {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-top: 6px; padding-top: 6px;
+    border-top: 1px dashed rgba(251,191,36,0.22);
+    font-size: 11.5px; position: relative; z-index: 3;
+  }
+  .pips { display: flex; gap: 5px; align-items: center; }
+  .pip {
+    width: 18px; height: 8px; border-radius: 99px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(251,191,36,0.35);
+    transition: all .2s;
+  }
+  .pip.lit { background: linear-gradient(90deg, #f97316, #fde047); box-shadow: 0 0 10px #fbbf24; }
+  .dmg-float {
+    position: absolute; top: 18px; right: 20%; z-index: 20;
+    font-size: 24px; font-weight: 900; color: #fde047;
+    text-shadow: 0 2px 10px #dc2626, 0 0 16px #f97316;
+    animation: floatUp 0.85s ease forwards; pointer-events: none;
+  }
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(0.8); }
+    35% { opacity: 1; transform: translateY(-22px) scale(1.22); }
+    100% { opacity: 0; transform: translateY(-54px) scale(0.95); }
+  }
+  /* Question Card */
+  .q-card {
+    background: var(--panel);
+    border: 1.5px solid var(--border-gold);
+    border-radius: 16px;
+    padding: 12px 14px 14px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+  }
+  .q-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 8px; font-size: 11.5px; color: #fdba74;
+  }
+  .mode-switch {
+    display: inline-flex; background: rgba(255,255,255,0.08);
+    border-radius: 8px; padding: 2px; gap: 2px;
+  }
+  .mode-tab {
+    border: none; background: transparent; color: #d6d3d1;
+    padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .mode-tab.active { background: #ea580c; color: #fff; }
+  .q-prompt {
+    font-size: 21px; font-weight: 900; color: #fff;
+    text-align: center; line-height: 1.45;
+    padding: 10px 8px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 12px;
+    border: 1px solid rgba(251,191,36,0.2);
+    margin-bottom: 8px;
+    letter-spacing: 0.4px;
+  }
+  .trap-tip {
+    font-size: 12px; color: #7dd3fc;
+    background: rgba(14, 116, 144, 0.25);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 8px; padding: 5px 10px; margin-bottom: 9px;
+    display: none;
+  }
+  .trap-tip.show { display: block; }
+  .choices-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 9px;
+  }
+  .choice-btn {
+    background: linear-gradient(180deg, rgba(44, 28, 20, 0.96), rgba(26, 16, 12, 0.98));
+    border: 1.5px solid rgba(251, 191, 36, 0.42);
+    color: #fffbeb;
+    border-radius: 12px;
+    padding: 13px 10px;
+    font-size: 18px; font-weight: 800;
+    cursor: pointer;
+    transition: transform .1s, border-color .15s, background .15s;
+    text-align: center;
+  }
+  .choice-btn:active { transform: scale(0.96); }
+  .choice-btn.correct {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border-color: #a7f3d0; color: #fff;
+  }
+  .choice-btn.wrong {
+    background: linear-gradient(135deg, #991b1b, #dc2626);
+    border-color: #fca5a5; color: #fff;
+  }
+  .type-wrap { display: none; gap: 8px; margin-top: 4px; }
+  .type-wrap.show { display: flex; }
+  .type-input {
+    flex: 1; background: rgba(0,0,0,0.55);
+    border: 1.5px solid var(--gold); color: #fff;
+    border-radius: 10px; padding: 11px 12px; font-size: 17px; font-weight: 700; outline: none;
+  }
+  .type-submit {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    border: none; color: #fff; font-weight: 900; font-size: 15px;
+    padding: 0 18px; border-radius: 10px; cursor: pointer;
+  }
+  .feedback-bar {
+    margin-top: 9px; min-height: 22px; font-size: 12.5px; font-weight: 700;
+    text-align: center; color: #fde68a; line-height: 1.45;
+  }
+  .feedback-bar.err { color: #fca5a5; }
+  .feedback-bar.ok { color: #6ee7b7; }
+  .footer-note {
+    margin-top: auto; padding-top: 10px; text-align: center;
+    font-size: 11px; color: rgba(214, 211, 209, 0.72); line-height: 1.5;
+  }
+  /* Modals */
+  .modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78);
+    display: none; align-items: center; justify-content: center;
+    z-index: 100; padding: 14px;
+  }
+  .modal-mask.show { display: flex; }
+  .modal-box {
+    width: 100%; max-width: 520px; max-height: 88vh; overflow-y: auto;
+    background: #17110e; border: 1.5px solid var(--gold);
+    border-radius: 16px; padding: 16px; color: #fef3c7;
+  }
+  .modal-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px; border-bottom: 1px solid rgba(251,191,36,0.25); padding-bottom: 8px;
+  }
+  .modal-head h3 { margin: 0; font-size: 16px; color: #fde68a; }
+  .close-x {
+    background: rgba(255,255,255,0.1); border: none; color: #fff;
+    width: 28px; height: 28px; border-radius: 99px; cursor: pointer; font-size: 16px;
+  }
+  .wrong-item {
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(251,191,36,0.22);
+    border-radius: 10px; padding: 9px 11px; margin-bottom: 8px; font-size: 13px;
+  }
+  .tag-pill {
+    display: inline-block; background: rgba(239,68,68,0.25); color: #fca5a5;
+    border: 1px solid rgba(239,68,68,0.45); border-radius: 6px;
+    padding: 1px 6px; font-size: 11px; font-weight: 700; margin-right: 6px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+    border: none; color: #fff; font-weight: 800; font-size: 13.5px;
+    padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  }
+  .btn-emerald {
+    background: linear-gradient(135deg, #059669, #10b981);
+    border: none; color: #fff; font-weight: 800; font-size: 13.5px;
+    padding: 9px 14px; border-radius: 10px; cursor: pointer;
+  }
+  /* A4 Print Sheet Preview inside modal */
+  .a4-paper {
+    background: #ffffff; color: #111827;
+    border-radius: 10px; padding: 18px 20px;
+    font-family: "SimSun", "Microsoft YaHei", serif;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+  }
+  .a4-title { text-align: center; font-size: 18px; font-weight: 900; color: #111827; margin: 0 0 4px; }
+  .a4-sub { text-align: center; font-size: 12px; color: #4b5563; margin: 0 0 12px; border-bottom: 2px solid #ea580c; padding-bottom: 8px; }
+  .a4-meta-bar { display: flex; justify-content: space-between; font-size: 12px; color: #374151; margin-bottom: 12px; }
+  .a4-q { margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px dashed #d1d5db; }
+  .a4-q-head { font-size: 13.5px; font-weight: 800; color: #111827; margin-bottom: 4px; }
+  .a4-q-diag { display: inline-block; background: #fff7ed; color: #c2410c; border: 1px solid #fdba74; border-radius: 4px; padding: 1px 6px; font-size: 11px; margin-bottom: 5px; }
+  .a4-q-var { font-size: 12.5px; color: #1f2937; margin: 3px 0 0 12px; }
+  .a4-ans { margin-top: 14px; padding: 10px 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 11.5px; color: #334155; }
+  @media print {
+    body * { visibility: hidden !important; }
+    #a4PaperArea, #a4PaperArea * { visibility: visible !important; }
+    #a4PaperArea { position: fixed; left: 0; top: 0; width: 100%; padding: 18mm 16mm; box-shadow: none !important; border-radius: 0 !important; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- Cross-link Universe Bar -->
+  <div class="universe-bar">
+    <div class="uni-links">
+      <a class="uni-pill" href="../">⚔️ 词行者·背英语</a>
+      <a class="uni-pill active" href="./">🧮 数算破阵·练数学</a>
+    </div>
+    <button class="mute-btn" id="muteBtn" onclick="toggleMute()">🔊 音效开</button>
+  </div>
+
+  <!-- Top HUD -->
+  <div class="hud-top">
+    <div class="brand-title">西游·数算破阵</div>
+    <div class="hud-stats">
+      <div class="stat-chip">✨ 灵蕴 <span id="lingyunVal">0</span></div>
+      <div class="stat-chip">🔥 连击 <span id="comboVal">0</span></div>
+    </div>
+  </div>
+
+  <!-- 4 Curated Math Stages -->
+  <div class="grade-row">
+    <button class="grade-btn active" data-bank="p13" onclick="switchBank('p13')">小学1-3<br>花果山口算</button>
+    <button class="grade-btn" data-bank="p46" onclick="switchBank('p46')">小学4-6<br>流沙河巧算</button>
+    <button class="grade-btn" data-bank="j79" onclick="switchBank('j79')">初中7-9<br>火焰山方程</button>
+    <button class="grade-btn" data-bank="trap" onclick="switchBank('trap')">防粗心<br>盘丝洞母题</button>
+  </div>
+
+  <!-- Action Tools Row -->
+  <div class="util-row">
+    <button class="util-btn" id="heroSwitchBtn" onclick="openHeroModal()">🔱 战将·悟空</button>
+    <button class="util-btn" id="bossToggleBtn" onclick="toggleBossMode()">🐂 挑战牛魔王</button>
+    <button class="util-btn" onclick="openFurnaceModal()">🔥 错题变式(<span id="wrongCountBadge">0</span>)</button>
+    <button class="util-btn highlight" onclick="openA4Modal()">🖨️ A4消错卷</button>
+    <button class="util-btn" onclick="openImportModal()">📥 导入错题</button>
+  </div>
+
+  <!-- Combat Arena -->
+  <div class="arena-stage" id="arenaStage">
+    <canvas id="fxCanvas"></canvas>
+    <div class="boss-bar-wrap">
+      <span id="enemyName">🔥 火焰山先锋 · 红孩儿</span>
+      <span class="stage-badge" id="hpText">HP 1200 / 1200</span>
+    </div>
+    <div class="hp-track"><div class="hp-fill" id="hpFill" style="width:100%"></div></div>
+    <div class="fighters">
+      <div class="fighter hero" id="heroWrap">
+        <img id="heroImg" src="assets/hero_wukong.webp" alt="战将" />
+        <div class="fighter-label" id="heroLabel">齐天大圣·悟空</div>
+      </div>
+      <div class="fighter enemy" id="enemyWrap">
+        <img id="enemyImg" src="assets/enemy_red_boy.webp" alt="妖王" />
+        <div class="fighter-label" id="enemySub">三昧火阵·小妖</div>
+      </div>
+    </div>
+    <div class="combo-meter">
+      <span>⚡ 破阵棍势（3连击放雷火大招）</span>
+      <div class="pips">
+        <div class="pip" id="pip1"></div>
+        <div class="pip" id="pip2"></div>
+        <div class="pip" id="pip3"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Question Card -->
+  <div class="q-card">
+    <div class="q-meta">
+      <span id="qTagLabel">📌 考点：去括号与符号陷阱</span>
+      <div class="mode-switch">
+        <button class="mode-tab active" id="modeChoiceBtn" onclick="setAnswerMode('choice')">⚡ 4选1</button>
+        <button class="mode-tab" id="modeTypeBtn" onclick="setAnswerMode('type')">⌨️ 直算</button>
+      </div>
+    </div>
+    <div class="q-prompt" id="qPrompt">加载题目中...</div>
+    <div class="trap-tip" id="trapTip">👁️ 二郎神天眼提示：注意括号前的负号，括号内每一项都要变号！</div>
+    <div class="choices-grid" id="choicesGrid"></div>
+    <div class="type-wrap" id="typeWrap">
+      <input class="type-input" id="typeInput" placeholder="输入最终答案，回车出招" autocomplete="off" />
+      <button class="type-submit" onclick="submitTyped()">出招</button>
+    </div>
+    <div class="feedback-bar" id="feedbackBar">选出正确答案挥棒破阵，答错自动进入【错题炼丹炉】出同类变式！</div>
+  </div>
+
+  <div class="footer-note">
+    【奇点AI提效笔记】公益分享 · 基于古典名著《西游记》原创改编<br />
+    纯免费中小学数学防粗心记忆与错题清零工具 · 免登录 · 零充值零内购 · 进度仅保存在本机浏览器
+  </div>
+</div>
+
+<!-- Hero Modal -->
+<div class="modal-mask" id="heroModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🔱 西游战将图鉴（零充值 · 攒灵蕴免费解锁）</h3>
+      <button class="close-x" onclick="closeModal('heroModal')">×</button>
+    </div>
+    <div class="wrong-item" style="display:flex;align-items:center;gap:12px;">
+      <img src="assets/hero_wukong.webp" style="width:64px;height:64px;object-fit:contain;" />
+      <div style="flex:1;">
+        <strong>齐天大圣 · 孙悟空</strong><br />
+        <small style="color:#fdba74;">技能【金箍暴击】：3连击触发九霄雷火大招，造成双倍破阵伤害</small>
+      </div>
+      <button class="btn-primary" onclick="selectHero('wukong')">出战</button>
+    </div>
+    <div class="wrong-item" style="display:flex;align-items:center;gap:12px;">
+      <img src="assets/hero_erlang.webp" style="width:64px;height:64px;object-fit:contain;" />
+      <div style="flex:1;">
+        <strong>清源妙道 · 二郎神杨戬</strong><br />
+        <small style="color:#7dd3fc;">专属被动【天眼破妄】：自动开启每道题的「防粗心考场陷阱提示」，专治符号/进位丢分！（需 120 灵蕴免费解锁）</small>
+      </div>
+      <button class="btn-emerald" id="erlangBtn" onclick="unlockOrSelectErlang()">解锁(120灵蕴)</button>
+    </div>
+  </div>
+</div>
+
+<!-- Furnace / Variant Modal -->
+<div class="modal-mask" id="furnaceModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>🔥 错题炼丹炉（自动诊断错因 + 一键出同母题变式）</h3>
+      <button class="close-x" onclick="closeModal('furnaceModal')">×</button>
+    </div>
+    <div id="furnaceList"></div>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+      <button class="btn-primary" style="flex:1;" onclick="startVariantDrill()">⚡ 立即变式复训清零</button>
+      <button class="btn-emerald" style="flex:1;" onclick="closeModal('furnaceModal');openA4Modal();">🖨️ 生成A4消错打印卷</button>
+    </div>
+  </div>
+</div>
+
+<!-- A4 Printable Worksheet Modal -->
+<div class="modal-mask" id="a4Modal">
+  <div class="modal-box" style="max-width:600px;">
+    <div class="modal-head">
+      <h3>🖨️ 今日专属 A4 数学靶向消错清零卷</h3>
+      <button class="close-x" onclick="closeModal('a4Modal')">×</button>
+    </div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;">
+      <button class="btn-emerald" style="flex:1;" onclick="window.print()">🖨️ 一键打印 / 另存为 PDF</button>
+      <button class="btn-primary" onclick="regenerateA4Variants()">🔄 换一组新数字变式</button>
+    </div>
+    <div id="a4PaperArea" class="a4-paper"></div>
+  </div>
+</div>
+
+<!-- Custom Import Modal -->
+<div class="modal-mask" id="importModal">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>📥 导入孩子本周数学错题（专属靶向打Boss）</h3>
+      <button class="close-x" onclick="closeModal('importModal')">×</button>
+    </div>
+    <p style="font-size:12px;color:#d6d3d1;margin:0 0 8px;">每行一道题，格式：<code>题目 = 正确答案</code>（可选附错因：<code>题目 = 正确答案 | 错因标签</code>）</p>
+    <textarea id="importArea" rows="6" style="width:100%;background:#0c0a09;color:#fef3c7;border:1px solid var(--gold);border-radius:10px;padding:8px;font-size:13px;">-(3x - 5) 化简 = -3x + 5 | 去括号漏变号
+25 × 44 = 1100 | 凑整巧算失误
+0.25 × 0.4 = 0.1 | 小数点位数算错
+解方程 2x - 7 = 11，x = ? = 9 | 移项忘变号</textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;">
+      <button class="btn-primary" style="flex:1;" onclick="applyCustomImport()">⚡ 立即导入并开战</button>
+      <button class="util-btn" onclick="closeModal('importModal')">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============== 1. CURATED HIGH-FREQUENCY K12 MATH BANKS ==============
+const BANKS = {
+  p13: [
+    { q: "100 - 37 + 13 = ?", a: "76", d: ["50", "86", "66"], tag: "同级运算顺序", cause: "误把后面先加(37+13)", tip: "加减同级必须从左往右算，千万别先算 37+13！", vType: "sub_add" },
+    { q: "25 × 4 ÷ 25 × 4 = ?", a: "16", d: ["1", "100", "4"], tag: "乘除同级陷阱", cause: "误以为前后抵消得1", tip: "乘除同级从左到右：25×4=100，100÷25=4，4×4=16！", vType: "mul_div" },
+    { q: "64 - 28 = ?", a: "36", d: ["46", "34", "44"], tag: "退位减法", cause: "十位忘记退1", tip: "个位 4 不够减 8，向十位借 1 后十位只剩 5！", vType: "borrow_sub" },
+    { q: "8 × 7 + 6 = ?", a: "62", d: ["104", "52", "64"], tag: "乘法口诀+进位", cause: "口诀算错或先算加法", tip: "七八五十六，56 加 6 别忘进位！", vType: "mul_add" },
+    { q: "306 - 198 = ?", a: "108", d: ["118", "208", "98"], tag: "凑整巧算", cause: "多减2忘记加回2", tip: "把 198 看成 200：306 - 200 + 2 = 108！", vType: "round_sub" },
+    { q: "48 ÷ 6 × 2 = ?", a: "16", d: ["4", "12", "18"], tag: "运算顺序", cause: "先算了6×2", tip: "没有括号时，乘除从左往右算！", vType: "div_mul" },
+    { q: "19 + 28 + 31 = ?", a: "78", d: ["68", "88", "77"], tag: "凑十巧算", cause: "进位漏加1", tip: "19 + 31 = 50，再加 28 秒出答案！", vType: "add_pair" },
+    { q: "9 × 0 + 9 = ?", a: "9", d: ["0", "18", "81"], tag: "零的运算陷阱", cause: "误以为全乘0得0", tip: "先算 9×0=0，再加 9 等于 9！", vType: "zero_trap" },
+    { q: "72 ÷ (8 + 1) = ?", a: "8", d: ["10", "9", "7"], tag: "小括号优先", cause: "忘记先算括号内", tip: "有小括号必须先算括号里面的 8+1=9！", vType: "paren_div" },
+    { q: "350 + 470 = ?", a: "820", d: ["720", "810", "712"], tag: "整十数进位", cause: "百位漏加进位1", tip: "50+70=120 满百进 1，300+400+120=820！", vType: "ten_add" },
+  ],
+  p46: [
+    { q: "25 × 36 巧算 = ?", a: "900", d: ["800", "950", "1000"], tag: "拆数凑整巧算", cause: "拆数相乘漏算", tip: "把 36 拆成 4×9：25×4=100，100×9=900！", vType: "mul25" },
+    { q: "0.25 × 0.4 = ?", a: "0.1", d: ["1", "0.01", "10"], tag: "小数乘法位数", cause: "小数点位数点错", tip: "25×4=100，因数共有 3 位小数，点完去末尾零得 0.1！", vType: "dec_mul" },
+    { q: "125 × 88 = ?", a: "11000", d: ["10000", "1100", "10800"], tag: "乘法分配律", cause: "漏乘后一项或少写零", tip: "88 = 8 × 11，125×8=1000，再乘 11 得 11000！", vType: "mul125" },
+    { q: "1/2 + 1/3 = ?", a: "5/6", d: ["2/5", "1/5", "3/5"], tag: "异分母分数加法", cause: "分子分母直接相加", tip: "先通分成 3/6 + 2/6，绝对不能分子加分子、分母加分母！", vType: "frac_add" },
+    { q: "3.6 ÷ 0.09 = ?", a: "40", d: ["4", "0.4", "400"], tag: "小数除法移位", cause: "被除数漏补零", tip: "除数和被除数小数点同时右移两位：360 ÷ 9 = 40！", vType: "dec_div" },
+    { q: "99 × 47 + 47 = ?", a: "4700", d: ["4653", "4747", "4600"], tag: "提取公因数", cause: "忘记把单独的47看成47×1", tip: "看成 (99 + 1) × 47 = 100 × 47 = 4700！", vType: "dist_99" },
+    { q: "2小时15分 = ? 小时", a: "2.25", d: ["2.15", "2.5", "2.3"], tag: "时间进制陷阱", cause: "按十进制直接写2.15", tip: "1小时=60分！15÷60 = 0.25 小时，不是 0.15！", vType: "time_conv" },
+    { q: "比 80 多 25% 的数是？", a: "100", d: ["105", "96", "60"], tag: "百分数单位1", cause: "直接加25而非加80的25%", tip: "80 × (1 + 25%) = 80 × 1.25 = 100！", vType: "pct_up" },
+  ],
+  j79: [
+    { q: "化简：-(2x - 3) = ?", a: "-2x + 3", d: ["-2x - 3", "2x - 3", "-2x + 6"], tag: "去括号变号陷阱", cause: "括号内第二项漏变号", tip: "括号前是负号，去掉括号里面每一项都要变号：-3 变 +3！", vType: "neg_paren" },
+    { q: "计算：-2² + (-2)² = ?", a: "0", d: ["8", "-8", "4"], tag: "负数的乘方区别", cause: "混淆 -2² 与 (-2)²", tip: "-2² = -4（负号不参与平方），(-2)² = +4，相加得 0！", vType: "neg_pow" },
+    { q: "解方程：3x - 5 = x + 7，x = ?", a: "6", d: ["1", "3", "-6"], tag: "一元一次方程移项", cause: "移项忘记变号", tip: "移项必变号：3x - x = 7 + 5 → 2x = 12 → x = 6！", vType: "lin_eq" },
+    { q: "展开：(x - 3)² = ?", a: "x² - 6x + 9", d: ["x² - 9", "x² - 3x + 9", "x² - 6x - 9"], tag: "完全平方公式", cause: "漏写中间项2ab或尾项符号错", tip: "口诀：首平方、尾平方，积的2倍放中央（-6x），尾项永远 +9！", vType: "sq_diff" },
+    { q: "化简：-3(2a - 4b) = ?", a: "-6a + 12b", d: ["-6a - 12b", "-6a - 4b", "6a - 12b"], tag: "负因数乘法分配", cause: "漏乘第二项或符号错误", tip: "-3 乘 2a 得 -6a；-3 乘 -4b 负负得正，是 +12b！", vType: "neg_dist" },
+    { q: "若 |x - 4| = 2，则 x = ?", a: "6 或 2", d: ["6", "2", "6 或 -2"], tag: "绝对值双解漏解", cause: "漏掉负方向解", tip: "绝对值等于 2，说明 x-4 = 2 或 x-4 = -2，必须有两解！", vType: "abs_eq" },
+    { q: "计算：(-1)²⁰²⁵ - (-1)²⁰²⁶ = ?", a: "-2", d: ["0", "2", "-1"], tag: "奇偶次幂符号", cause: "奇偶次幂判断颠倒", tip: "奇次幂得 -1，偶次幂得 +1：(-1) - 1 = -2！", vType: "parity_pow" },
+    { q: "若 a > b，则 -2a __ -2b", a: "<", d: [">", "=", "≥"], tag: "不等式性质陷阱", cause: "同乘负数忘记变不等号方向", tip: "不等式两边同乘或同除负数，不等号方向必须立刻反转！", vType: "ineq_flip" },
+  ],
+  trap: [
+    { q: "4 + 4 × 4 - 4 ÷ 4 = ?", a: "19", d: ["3", "7", "15"], tag: "四则混合优先级", cause: "从左到右直接算", tip: "先乘除后加减：4 + 16 - 1 = 19！", vType: "mixed_4" },
+    { q: "计算：12 - (7 - 3) = ?", a: "8", d: ["2", "6", "14"], tag: "去括号减号陷阱", cause: "拆成 12 - 7 - 3", tip: "减号后面去括号要变号：12 - 7 + 3 = 8！", vType: "sub_paren" },
+    { q: "sqrt(16) 的算术平方根是？", a: "2", d: ["4", "±4", "±2"], tag: "审题双层套娃", cause: "只算了一层√16=4", tip: "超级考场坑！先算 √16 = 4，再求 4 的算术平方根 = 2！", vType: "double_sqrt" },
+    { q: "化简：(x² - 4) ÷ (x - 2) [x≠2]", a: "x + 2", d: ["x - 2", "x + 4", "x² + 2"], tag: "平方差因式分解", cause: "直接拆项乱约分", tip: "x² - 4 = (x+2)(x-2)，约去 (x-2) 得 x + 2！", vType: "diff_sq" },
+    { q: "某商品先涨10%再降10%，现价是原价的？", a: "99%", d: ["100%", "90%", "101%"], tag: "基准量变化陷阱", cause: "误以为涨10%降10%不变", tip: "1 × 1.1 × 0.9 = 0.99 = 99%，比原价便宜了 1%！", vType: "up_down_pct" },
+    { q: "已知直角三角形两边为 3 和 4，第三边是？", a: "5 或 √7", d: ["5", "√7", "7"], tag: "分类讨论漏解", cause: "默认4是直角边漏掉斜边情况", tip: "没说 4 是直角边还是斜边！若 4 是斜边则第三边 = √(16-9) = √7！", vType: "pyth_case" },
+  ]
+};
+
+// ============== 2. DYNAMIC ISOMORPHIC MATH VARIANT GENERATOR ==============
+function generateIsomorphicVariant(item) {
+  const r = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  switch (item.vType) {
+    case "neg_paren": {
+      const k = r(2, 6), c = r(2, 9);
+      return { q: `化简：-(${k}x - ${c}) = ?`, a: `-${k}x + ${c}`, d: [`-${k}x - ${c}`, `${k}x - ${c}`, `-${k}x + ${c*2}`], tag: item.tag, cause: item.cause, tip: item.tip, vType: item.vType };
+    }
+    case "neg_dist": {
+      const m = r(2, 5), k = r(2, 4), c = r(2, 6);
+      return { q: `化简：-${m}(${k}a - ${c}b) = ?`, a: `-${m*k}a + ${m*c}b`, d: [`-${m*k}a - ${m*c}b`, `-${m*k}a - ${c}b`, `${m*k}a - ${m*c}b`], tag: item.tag, cause: item.cause, tip: item.tip, vType: item.vType };
+    }
+    case "lin_eq": {
+      const x = r(3, 9), c1 = r(2, 8);
+      const rhs = 2 * x - c1;
+      return { q: `解方程：3x - ${c1} = x + ${rhs}，x = ?`, a: String(x), d: [String(Math.max(1, x-2)), String(x+2), String(-x)], tag: item.tag, cause: item.cause, tip: item.tip, vType: item.vType };
+    }
+    case "sq_diff": {
+      const c = r(2, 7);
+      return { q: `展开：(x - ${c})² = ?`, a: `x² - ${2*c}x + ${c*c}`, d: [`x² - ${c*c}`, `x² - ${c}x + ${c*c}`, `x² - ${2*c}x - ${c*c}`], tag: item.tag, cause: item.cause, tip: item.tip, vType: item.vType };
+    }
+    case "mul25": {
+      const k = r(4, 11);
+      const n = k * 4;
+      const ans = 25 * n;
+      return { q: `25 × ${n} 巧算 = ?`, a: String(ans), d: [String(ans - 100), String(ans + 100), String(ans - 50)], tag: item.tag, cause: item.cause, tip: `把 ${n} 拆成 4×${k}：25×4=100，100×${k}=${ans}！`, vType: item.vType };
+    }
+    case "sub_add": {
+      const a = 100, b = r(22, 48), c = r(11, 25);
+      const ans = a - b + c;
+      return { q: `${a} - ${b} + ${c} = ?`, a: String(ans), d: [String(a - (b + c)), String(ans + 10), String(ans - 10)], tag: item.tag, cause: item.cause, tip: item.tip, vType: item.vType };
+    }
+    case "abs_eq": {
+      const c = r(3, 8), v = r(2, 5);
+      return { q: `若 |x - ${c}| = ${v}，则 x = ?`, a: `${c+v} 或 ${c-v}`, d: [String(c+v), String(c-v), `${c+v} 或 -${v}`], tag: item.tag, cause: item.cause, tip: item.tip, vType: item.vType };
+    }
+    case "dec_div": {
+      const k = r(3, 8), d = r(4, 9);
+      const num = ((k * d) / 10).toFixed(1);
+      return { q: `${num} ÷ 0.0${d} = ?`, a: String(k * 10), d: [String(k), String(k * 100), String((k / 10).toFixed(1))], tag: item.tag, cause: item.cause, tip: item.tip, vType: item.vType };
+    }
+    default: {
+      // Clean fallback variant wrapper
+      return { ...item, q: `【变式复训】${item.q.replace(/^【变式复训】/, "")}` };
+    }
+  }
+}
+
+// ============== 3. STATE & STORAGE ==============
+const STORAGE_KEY = "xiyou_math_quest_v1";
+let state = {
+  bank: "j79",
+  mode: "choice",
+  lingyun: 0,
+  combo: 0,
+  hero: "wukong",
+  erlangUnlocked: false,
+  bossMode: false,
+  enemyHp: 1200,
+  enemyMaxHp: 1200,
+  wrongs: [],
+  customBank: [],
+  muted: false,
+};
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (saved) state = { ...state, ...saved };
+} catch {}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+}
+
+let currentQ = null;
+let drillQueue = [];
+let locked = false;
+
+// ============== 4. WEBAUDIO MULTI-LAYER SFX ==============
+let audioCtx = null;
+function getAudio() {
+  if (state.muted) return null;
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (AC) audioCtx = new AC();
+  }
+  if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+  return audioCtx;
+}
+function playSfx(type) {
+  const ctx = getAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const tone = (freq1, freq2, dur, wave, gainVal, delay = 0) => {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = wave;
+    o.frequency.setValueAtTime(freq1, now + delay);
+    o.frequency.exponentialRampToValueAtTime(Math.max(30, freq2), now + delay + dur);
+    g.gain.setValueAtTime(gainVal, now + delay);
+    g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+    o.connect(g); g.connect(ctx.destination);
+    o.start(now + delay); o.stop(now + delay + dur + 0.02);
+  };
+  if (type === "hit") {
+    tone(420, 120, 0.14, "sawtooth", 0.16, 0);
+    tone(660, 990, 0.12, "triangle", 0.14, 0.05);
+  } else if (type === "ult") {
+    tone(140, 45, 0.45, "sawtooth", 0.25, 0);
+    tone(880, 1760, 0.28, "square", 0.14, 0.04);
+    tone(520, 1320, 0.35, "triangle", 0.18, 0.14);
+  } else if (type === "wrong") {
+    tone(220, 130, 0.24, "sawtooth", 0.15, 0);
+    tone(160, 95, 0.22, "square", 0.1, 0.1);
+  } else if (type === "win") {
+    [523, 659, 784, 1046].forEach((f, i) => tone(f, f * 1.02, 0.26, "triangle", 0.18, i * 0.09));
+  } else if (type === "unlock") {
+    [440, 554, 659, 880, 1108].forEach((f, i) => tone(f, f, 0.22, "sine", 0.16, i * 0.07));
+  }
+}
+
+// ============== 5. CANVAS LIGHTNING & FIRE VFX ==============
+const fxCanvas = document.getElementById("fxCanvas");
+const fxCtx = fxCanvas.getContext("2d");
+let particles = [];
+let boltFrames = 0;
+
+function resizeFx() {
+  const rect = fxCanvas.parentElement.getBoundingClientRect();
+  fxCanvas.width = rect.width;
+  fxCanvas.height = rect.height;
+}
+window.addEventListener("resize", resizeFx);
+
+function spawnBurst(isUlt) {
+  resizeFx();
+  const cx = fxCanvas.width * 0.72, cy = fxCanvas.height * 0.52;
+  const count = isUlt ? 48 : 22;
+  for (let i = 0; i < count; i++) {
+    const ang = Math.random() * Math.PI * 2;
+    const spd = (isUlt ? 4.5 : 2.5) + Math.random() * (isUlt ? 6.5 : 4);
+    particles.push({
+      x: cx, y: cy,
+      vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 1.5,
+      life: 1,
+      size: (isUlt ? 4.5 : 3) + Math.random() * 4,
+      color: i % 2 === 0 ? "#fde047" : (isUlt ? "#38bdf8" : "#f97316"),
+    });
+  }
+  if (isUlt) boltFrames = 14;
+}
+
+function drawLightning() {
+  const w = fxCanvas.width, h = fxCanvas.height;
+  fxCtx.save();
+  fxCtx.strokeStyle = "#fde047";
+  fxCtx.shadowColor = "#f97316";
+  fxCtx.shadowBlur = 18;
+  fxCtx.lineWidth = 4;
+  fxCtx.beginPath();
+  let x = w * 0.72, y = 0;
+  fxCtx.moveTo(x, y);
+  for (let i = 1; i <= 7; i++) {
+    x += (Math.random() - 0.5) * 48;
+    y = (h * 0.68 / 7) * i;
+    fxCtx.lineTo(x, y);
+  }
+  fxCtx.stroke();
+  fxCtx.restore();
+}
+
+function tickFx() {
+  if (particles.length > 0 || boltFrames > 0) {
+    fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+    if (boltFrames > 0) {
+      drawLightning();
+      boltFrames--;
+    }
+    particles = particles.filter((p) => p.life > 0.04);
+    for (const p of particles) {
+      p.x += p.vx; p.y += p.vy; p.vy += 0.16; p.life -= 0.032;
+      fxCtx.globalAlpha = Math.max(0, p.life);
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath();
+      fxCtx.arc(p.x, p.y, p.size * p.life, 0, Math.PI * 2);
+      fxCtx.fill();
+    }
+    fxCtx.globalAlpha = 1;
+  }
+  requestAnimationFrame(tickFx);
+}
+requestAnimationFrame(tickFx);
+
+// ============== 6. CORE GAMEPLAY ==============
+function syncHud() {
+  document.getElementById("lingyunVal").textContent = state.lingyun;
+  document.getElementById("comboVal").textContent = state.combo;
+  document.getElementById("wrongCountBadge").textContent = state.wrongs.length;
+  document.getElementById("muteBtn").textContent = state.muted ? "🔇 静音" : "🔊 音效开";
+  document.getElementById("hpText").textContent = `HP ${Math.max(0, state.enemyHp)} / ${state.enemyMaxHp}`;
+  document.getElementById("hpFill").style.width = `${Math.max(0, (state.enemyHp / state.enemyMaxHp) * 100)}%`;
+
+  if (state.bossMode) {
+    document.getElementById("enemyName").textContent = "🐂 火焰山大圣 · 牛魔王 (5000血Boss)";
+    document.getElementById("enemySub").textContent = "平天大圣·狂暴Boss";
+    document.getElementById("enemyImg").src = "assets/boss_bull_king.webp";
+    document.getElementById("bossToggleBtn").textContent = "🔥 返回小妖关";
+    document.getElementById("bossToggleBtn").classList.remove("boss-ready");
+  } else {
+    document.getElementById("enemyName").textContent = "🔥 火焰山先锋 · 红孩儿";
+    document.getElementById("enemySub").textContent = "三昧火阵·小妖";
+    document.getElementById("enemyImg").src = "assets/enemy_red_boy.webp";
+    document.getElementById("bossToggleBtn").textContent = "🐂 挑战牛魔王";
+    document.getElementById("bossToggleBtn").classList.toggle("boss-ready", state.lingyun >= 60);
+  }
+
+  if (state.hero === "erlang") {
+    document.getElementById("heroImg").src = "assets/hero_erlang.webp";
+    document.getElementById("heroLabel").textContent = "二郎神·天眼破妄";
+    document.getElementById("heroSwitchBtn").textContent = "👁️ 战将·杨戬";
+  } else {
+    document.getElementById("heroImg").src = "assets/hero_wukong.webp";
+    document.getElementById("heroLabel").textContent = "齐天大圣·悟空";
+    document.getElementById("heroSwitchBtn").textContent = "🔱 战将·悟空";
+  }
+
+  const erlangBtn = document.getElementById("erlangBtn");
+  if (state.erlangUnlocked) {
+    erlangBtn.textContent = state.hero === "erlang" ? "出战中" : "切换出战";
+  } else {
+    erlangBtn.textContent = `解锁(120灵蕴)`;
+  }
+
+  const pipsLit = state.combo % 3 === 0 && state.combo > 0 ? 3 : state.combo % 3;
+  for (let i = 1; i <= 3; i++) {
+    document.getElementById("pip" + i).classList.toggle("lit", i <= pipsLit);
+  }
+
+  document.querySelectorAll(".grade-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.bank === state.bank);
+  });
+}
+
+function getActivePool() {
+  if (state.bank === "custom" && state.customBank.length > 0) return state.customBank;
+  return BANKS[state.bank] || BANKS.j79;
+}
+
+function nextQuestion() {
+  locked = false;
+  if (drillQueue.length > 0) {
+    currentQ = drillQueue.shift();
+  } else {
+    const pool = getActivePool();
+    let pick = pool[Math.floor(Math.random() * pool.length)];
+    if (currentQ && pool.length > 1 && pick.q === currentQ.q) {
+      pick = pool[(pool.indexOf(pick) + 1) % pool.length];
+    }
+    currentQ = pick;
+  }
+
+  document.getElementById("qTagLabel").textContent = `📌 考点：${currentQ.tag}`;
+  document.getElementById("qPrompt").textContent = currentQ.q;
+
+  const trapEl = document.getElementById("trapTip");
+  if (state.hero === "erlang") {
+    trapEl.textContent = `👁️ 二郎神天眼破妄：${currentQ.tip}`;
+    trapEl.classList.add("show");
+  } else {
+    trapEl.classList.remove("show");
+  }
+
+  const opts = [currentQ.a, ...currentQ.d].sort(() => Math.random() - 0.5);
+  const grid = document.getElementById("choicesGrid");
+  grid.innerHTML = "";
+  opts.forEach((opt) => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.textContent = opt;
+    btn.onclick = () => checkAnswer(opt, btn);
+    grid.appendChild(btn);
+  });
+
+  document.getElementById("typeInput").value = "";
+  syncModeUI();
+  syncHud();
+}
+
+function setAnswerMode(m) {
+  state.mode = m;
+  saveState();
+  syncModeUI();
+}
+function syncModeUI() {
+  const isChoice = state.mode === "choice";
+  document.getElementById("modeChoiceBtn").classList.toggle("active", isChoice);
+  document.getElementById("modeTypeBtn").classList.toggle("active", !isChoice);
+  document.getElementById("choicesGrid").style.display = isChoice ? "grid" : "none";
+  document.getElementById("typeWrap").classList.toggle("show", !isChoice);
+}
+
+function showFloatDmg(text) {
+  const el = document.createElement("div");
+  el.className = "dmg-float";
+  el.textContent = text;
+  document.getElementById("arenaStage").appendChild(el);
+  setTimeout(() => el.remove(), 880);
+}
+
+function checkAnswer(val, btnEl) {
+  if (locked || !currentQ) return;
+  locked = true;
+  const norm = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
+  const isRight = norm(val) === norm(currentQ.a);
+  const fb = document.getElementById("feedbackBar");
+
+  if (isRight) {
+    if (btnEl) btnEl.classList.add("correct");
+    state.combo += 1;
+    const isUlt = state.combo % 3 === 0;
+    const dmg = isUlt ? (state.bossMode ? 1480 : 620) : (state.bossMode ? 520 : 320);
+    const gain = isUlt ? 45 : 25;
+    state.lingyun += gain;
+    state.enemyHp = Math.max(0, state.enemyHp - dmg);
+
+    const heroEl = document.getElementById("heroWrap");
+    const enemyEl = document.getElementById("enemyWrap");
+    const stageEl = document.getElementById("arenaStage");
+    heroEl.classList.add("attack");
+    enemyEl.classList.add("hit");
+    if (isUlt) stageEl.classList.add("shake");
+    spawnBurst(isUlt);
+    playSfx(isUlt ? "ult" : "hit");
+    showFloatDmg(isUlt ? `⚡ 雷火大招 -${dmg}!` : `💥 暴击 -${dmg}`);
+
+    setTimeout(() => {
+      heroEl.classList.remove("attack");
+      enemyEl.classList.remove("hit");
+      stageEl.classList.remove("shake");
+    }, 380);
+
+    fb.className = "feedback-bar ok";
+    fb.textContent = isUlt
+      ? `🔥 3连击触发【九霄雷火破阵】！伤害 -${dmg}，灵蕴 +${gain}！`
+      : `✅ 命中要害！伤害 -${dmg}，灵蕴 +${gain}！（${currentQ.tip}）`;
+
+    if (state.enemyHp <= 0) {
+      playSfx("win");
+      const bonus = state.bossMode ? 180 : 80;
+      state.lingyun += bonus;
+      fb.textContent = state.bossMode
+        ? `🏆 斩落 5000 血牛魔王！狂赚 +${bonus} 灵蕴！可点【打印A4消错卷】巩固战果！`
+        : `🎉 击败红孩儿！奖励 +${bonus} 灵蕴，5000 血【牛魔王 Boss】已开启挑战！`;
+      state.enemyHp = state.enemyMaxHp;
+    }
+    saveState();
+    syncHud();
+    setTimeout(nextQuestion, 1050);
+  } else {
+    if (btnEl) btnEl.classList.add("wrong");
+    state.combo = 0;
+    playSfx("wrong");
+    // Record wrong question into Furnace
+    if (!state.wrongs.some((w) => w.q === currentQ.q)) {
+      state.wrongs.unshift({ ...currentQ, wrongCount: 1, lastAns: val });
+    } else {
+      const ex = state.wrongs.find((w) => w.q === currentQ.q);
+      ex.wrongCount = (ex.wrongCount || 1) + 1;
+    }
+    fb.className = "feedback-bar err";
+    fb.textContent = `❌ 掉进【${currentQ.cause}】陷阱！正解：${currentQ.a}｜已自动收入炼丹炉，准备出同类变式！`;
+    saveState();
+    syncHud();
+    setTimeout(nextQuestion, 1750);
+  }
+}
+
+function submitTyped() {
+  const val = document.getElementById("typeInput").value.trim();
+  if (!val) return;
+  checkAnswer(val, null);
+}
+document.getElementById("typeInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") submitTyped();
+});
+
+function switchBank(b) {
+  state.bank = b;
+  saveState();
+  nextQuestion();
+}
+function toggleBossMode() {
+  state.bossMode = !state.bossMode;
+  state.enemyMaxHp = state.bossMode ? 5000 : 1200;
+  state.enemyHp = state.enemyMaxHp;
+  saveState();
+  syncHud();
+  const fb = document.getElementById("feedbackBar");
+  fb.className = "feedback-bar";
+  fb.textContent = state.bossMode
+    ? "🐂 已闯入火焰山主殿！面对 5000 血【牛魔王 Boss】，连对 3 题放大招秒伤破千！"
+    : "🔥 已切回火焰山先锋关【红孩儿】，继续热身攒灵蕴！";
+}
+function toggleMute() {
+  state.muted = !state.muted;
+  saveState();
+  syncHud();
+}
+
+// ============== 7. MODALS: HERO, FURNACE, A4 WORKSHEET, IMPORT ==============
+function openModal(id) { document.getElementById(id).classList.add("show"); }
+function closeModal(id) { document.getElementById(id).classList.remove("show"); }
+function openHeroModal() { syncHud(); openModal("heroModal"); }
+function selectHero(h) { state.hero = h; saveState(); syncHud(); closeModal("heroModal"); nextQuestion(); }
+function unlockOrSelectErlang() {
+  if (state.erlangUnlocked) { selectHero("erlang"); return; }
+  if (state.lingyun >= 120) {
+    state.lingyun -= 120;
+    state.erlangUnlocked = true;
+    state.hero = "erlang";
+    playSfx("unlock");
+    saveState(); syncHud(); closeModal("heroModal"); nextQuestion();
+  } else {
+    alert(`还差 ${120 - state.lingyun} 点灵蕴！再答对几道题即可零充值免费解锁二郎神！`);
+  }
+}
+
+function openFurnaceModal() {
+  const listEl = document.getElementById("furnaceList");
+  const items = state.wrongs.length > 0 ? state.wrongs : [BANKS.j79[0], BANKS.p46[0], BANKS.j79[2]];
+  const isDemo = state.wrongs.length === 0;
+  listEl.innerHTML = (isDemo ? `<p style="font-size:12px;color:#7dd3fc;margin:0 0 8px;">💡 当前还没有做错的题，下方先展示 3 道全网最高频易错母题，您可以直接点下方按钮体验【同母题变式复训】或【A4消错卷】：</p>` : "") +
+    items.map((w, idx) => `
+      <div class="wrong-item">
+        <div><span class="tag-pill">错因：${w.cause}</span><strong>${idx + 1}. ${w.q}</strong></div>
+        <div style="margin-top:4px;font-size:12px;color:#a7f3d0;">✅ 正解：${w.a} ｜ 💡 防粗心口诀：${w.tip}</div>
+      </div>
+    `).join("");
+  openModal("furnaceModal");
+}
+
+function startVariantDrill() {
+  const source = state.wrongs.length > 0 ? state.wrongs : [BANKS.j79[0], BANKS.j79[2], BANKS.p46[0]];
+  drillQueue = source.slice(0, 5).map((item) => generateIsomorphicVariant(item));
+  closeModal("furnaceModal");
+  document.getElementById("feedbackBar").className = "feedback-bar ok";
+  document.getElementById("feedbackBar").textContent = `🔥 炼丹炉已生成 ${drillQueue.length} 道【换数字同母题变式题】，开始靶向清零！`;
+  nextQuestion();
+}
+
+function buildA4Html() {
+  const source = state.wrongs.length > 0 ? state.wrongs.slice(0, 6) : [BANKS.j79[0], BANKS.j79[2], BANKS.j79[3], BANKS.p46[0]];
+  const today = new Date().toLocaleDateString("zh-CN");
+  const rows = source.map((item, idx) => {
+    const v1 = generateIsomorphicVariant(item);
+    const v2 = generateIsomorphicVariant(item);
+    return { idx: idx + 1, orig: item, v1, v2 };
+  });
+
+  const qHtml = rows.map((r) => `
+    <div class="a4-q">
+      <div class="a4-q-head">第 ${r.idx} 题（原错母题）：${r.orig.q}</div>
+      <div class="a4-q-diag">错因诊断：${r.orig.cause} ｜ 考场防坑口诀：${r.orig.tip}</div>
+      <div class="a4-q-var">▶ 同母题变式 A：${r.v1.q} &nbsp;&nbsp;&nbsp;&nbsp; 答：____________</div>
+      <div class="a4-q-var">▶ 同母题变式 B：${r.v2.q} &nbsp;&nbsp;&nbsp;&nbsp; 答：____________</div>
+    </div>
+  `).join("");
+
+  const ansHtml = rows.map((r) => `
+    <div><strong>第 ${r.idx} 题组</strong>：原题答案 [${r.orig.a}] ｜ 变式 A [${r.v1.a}] ｜ 变式 B [${r.v2.a}]</div>
+  `).join("");
+
+  return `
+    <div class="a4-title">个人专属数学靶向消错清零卷（含同母题变式）</div>
+    <div class="a4-sub">奇点AI提效笔记 · 西游数算破阵系统自动生成 ｜ 建议用时：10 分钟</div>
+    <div class="a4-meta-bar">
+      <span>姓名：__________</span>
+      <span>年级：__________</span>
+      <span>日期：${today}</span>
+      <span>清零签字：__________</span>
+    </div>
+    ${qHtml}
+    <div class="a4-ans">
+      <strong>📋 家长核对参考答案（打印后可沿虚线折叠）：</strong>
+      ${ansHtml}
+    </div>
+  `;
+}
+
+function openA4Modal() {
+  document.getElementById("a4PaperArea").innerHTML = buildA4Html();
+  openModal("a4Modal");
+}
+function regenerateA4Variants() {
+  document.getElementById("a4PaperArea").innerHTML = buildA4Html();
+}
+
+function openImportModal() { openModal("importModal"); }
+function applyCustomImport() {
+  const lines = document.getElementById("importArea").value.split(/\n+/).map((s) => s.trim()).filter(Boolean);
+  const parsed = [];
+  for (const line of lines) {
+    const [mainPart, causePart] = line.split("|").map((s) => (s || "").trim());
+    const eqIdx = mainPart.lastIndexOf("=");
+    if (eqIdx <= 0) continue;
+    const q = mainPart.slice(0, eqIdx).trim() + " = ?";
+    const a = mainPart.slice(eqIdx + 1).trim();
+    if (!a) continue;
+    const num = Number(a);
+    const distractors = !isNaN(num)
+      ? [String(num + 2), String(num - 2), String(-num === num ? num + 10 : -num)]
+      : [a.includes("+") ? a.replace("+", "-") : a + "0", "0", "无解"];
+    parsed.push({
+      q, a, d: distractors,
+      tag: "自定义导入错题",
+      cause: causePart || "本周易错重点",
+      tip: `重点留意【${causePart || "符号与运算步骤"}】，独立验算一遍再选！`,
+      vType: "custom",
+    });
+  }
+  if (parsed.length === 0) {
+    alert("未识别到有效题目，请按「题目 = 答案」格式每行输入一道题！");
+    return;
+  }
+  state.customBank = parsed;
+  state.bank = "custom";
+  saveState();
+  closeModal("importModal");
+  document.getElementById("feedbackBar").className = "feedback-bar ok";
+  document.getElementById("feedbackBar").textContent = `📥 成功导入 ${parsed.length} 道自家专属错题，即刻挥棒清零！`;
+  nextQuestion();
+}
+
+// Init
+resizeFx();
+nextQuestion();
+</script>
+</body>
+</html>
